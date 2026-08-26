@@ -1,0 +1,2086 @@
+<title>Bloomkeeper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+/* ============================================================
+   Bloomkeeper - design tokens
+   One committed light identity. Every colour is explicit so the
+   page holds on any host ground, light or dark.
+   ============================================================ */
+:root{
+  --rose-50:#FFF8FA;
+  --rose-100:#FEF3F7;
+  --rose-150:#FBE7EE;
+  --rose-200:#F6D6E1;
+  --rose-300:#F3C6D6;
+  --rose-400:#E896B2;
+  --rose-500:#D9648B;
+  --rose-600:#B94469;
+  --rose-700:#A03A5D;
+
+  --peach-300:#FBD4C6;
+  --peach-400:#F2A18E;
+  --peach-500:#E88871;
+
+  --ink-900:#4A2C3D;
+  --ink-800:#6E4257;
+  --ink-600:#705A66;
+  --ink-500:#7A6470;
+  --ink-400:#826977;
+  --ink-300:#D8C7CF;
+
+  --surface:#FFFFFF;
+  --surface-soft:#FEF3F7;
+  --surface-sunk:#FBE7EE;
+  --page:#FFF8FA;
+  --line:#F5DFE8;
+
+  --ok:#4E9A72;
+  --ok-soft:#E4F2EA;
+
+  --r-lg:24px;
+  --r-md:16px;
+  --r-sm:12px;
+  --r-xs:9px;
+
+  --shadow-sm:0 2px 8px rgba(154,86,118,.06);
+  --shadow-md:0 8px 24px rgba(154,86,118,.10), 0 2px 6px rgba(154,86,118,.05);
+  --shadow-lg:0 18px 48px rgba(154,86,118,.16), 0 4px 12px rgba(154,86,118,.07);
+  --shadow-rose:0 10px 26px rgba(217,100,139,.28);
+
+  --font-display:"Outfit","Segoe UI",system-ui,sans-serif;
+  --font-body:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.46,.64,1);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  overflow:hidden;
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink-800);
+  background:
+    radial-gradient(1100px 700px at 12% -8%, #FDE6EF 0%, rgba(253,230,239,0) 62%),
+    radial-gradient(900px 640px at 92% 4%, #FCEDE4 0%, rgba(252,237,228,0) 58%),
+    radial-gradient(760px 620px at 50% 108%, #F7E6F0 0%, rgba(247,230,240,0) 60%),
+    #FDF4F7;
+  min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
+input,textarea{font:inherit;color:inherit;}
+:focus-visible{outline:2.5px solid var(--rose-500);outline-offset:2px;border-radius:6px;}
+
+/* ============================================================
+   App shell
+   ============================================================ */
+/* Fixed to the viewport so the scroller lives inside the app and the tab
+   bar stays pinned. dvh keeps it honest under a moving mobile toolbar. */
+.app{
+  width:100%;
+  max-width:440px;
+  margin:0 auto;
+  height:100dvh;
+  background:var(--page);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+@media (min-width:620px){
+  body{padding:28px 0;display:flex;align-items:center;justify-content:center;}
+  .app{
+    min-height:min(880px,calc(100dvh - 56px));
+    height:min(880px,calc(100dvh - 56px));
+    border-radius:34px;
+    box-shadow:var(--shadow-lg);
+    border:1px solid rgba(255,255,255,.9);
+  }
+}
+
+.topbar{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:12px;
+  padding:18px 20px 12px;
+  background:linear-gradient(180deg,var(--page) 62%,rgba(255,248,250,0) 100%);
+  position:relative;z-index:5;
+}
+.topbar__mark{
+  width:34px;height:34px;border-radius:11px;
+  background:linear-gradient(145deg,var(--rose-400),var(--rose-600));
+  display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(217,100,139,.3);
+  flex:0 0 auto;
+}
+.topbar__name{
+  font-family:var(--font-display);
+  font-weight:600;font-size:17px;letter-spacing:-.02em;
+  color:var(--ink-900);flex:1 1 auto;
+}
+.wallet{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px 7px 9px;border-radius:var(--r-sm);
+  background:var(--surface);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+  font-weight:700;font-size:13.5px;color:var(--rose-600);
+  transition:transform .35s var(--spring);
+}
+.wallet.is-bump{transform:scale(1.09);}
+
+.scroll{
+  flex:1 1 auto;overflow-y:auto;overflow-x:hidden;
+  padding:0 20px 112px;
+  scrollbar-width:thin;scrollbar-color:var(--rose-200) transparent;
+}
+.scroll::-webkit-scrollbar{width:6px;}
+.scroll::-webkit-scrollbar-thumb{background:var(--rose-200);border-radius:99px;}
+
+.screen{display:none;}
+.screen.is-active{display:block;animation:screen-in .42s var(--ease) both;}
+@keyframes screen-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+.greeting{margin:4px 0 2px;font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.03em;color:var(--ink-900);text-wrap:balance;}
+.subline{margin:0 0 18px;font-size:13.5px;color:var(--ink-500);font-weight:500;}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 12px;}
+.sec-head h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:18px;letter-spacing:-.02em;color:var(--ink-900);}
+.sec-head span{font-size:12.5px;font-weight:600;color:var(--ink-400);}
+
+/* ============================================================
+   Hero - character, level, today's progress
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:var(--r-lg);
+  background:linear-gradient(152deg,#FFFFFF 0%,#FEF1F6 46%,#FDE7EE 100%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:var(--shadow-md);
+  padding:15px 17px 15px 14px;
+  display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
+}
+.stage{
+  position:relative;border-radius:var(--r-md);
+  background:radial-gradient(90% 80% at 50% 20%,#FFFFFF 0%,#FCE4EE 72%,#F7D2E2 100%);
+  overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.85);
+}
+.stage svg{width:100%;height:100%;display:block;}
+.hero__stage{aspect-ratio:3/4;}
+.hero__side{display:flex;flex-direction:column;gap:11px;min-width:0;}
+
+.lvl-row{display:flex;align-items:center;gap:9px;}
+.lvl-badge{
+  width:40px;height:40px;border-radius:13px;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--rose-500),var(--rose-700));
+  color:#fff;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:17px;
+  box-shadow:0 5px 14px rgba(160,58,93,.32);
+  transition:transform .4s var(--spring);
+}
+.lvl-badge.is-bump{transform:scale(1.16) rotate(-4deg);}
+.lvl-meta{min-width:0;}
+.lvl-meta b{display:block;font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--ink-900);line-height:1.2;}
+.lvl-meta span{display:block;font-size:11.5px;font-weight:600;color:var(--ink-500);margin-top:1px;}
+
+.bar{height:8px;border-radius:99px;background:var(--surface-sunk);overflow:hidden;box-shadow:inset 0 1px 2px rgba(154,86,118,.09);}
+.bar__fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--peach-400),var(--rose-500));transition:width .85s var(--ease);}
+.bar__cap{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:600;color:var(--ink-500);}
+
+.today-chip{
+  display:flex;align-items:center;gap:9px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:8px 11px;box-shadow:var(--shadow-sm);
+}
+.today-chip__txt{font-size:12.5px;font-weight:600;color:var(--ink-800);line-height:1.25;}
+.today-chip__txt i{display:block;font-style:normal;font-size:10px;font-weight:700;color:var(--ink-400);letter-spacing:.07em;text-transform:uppercase;margin-bottom:1px;}
+.ring{width:28px;height:28px;flex:0 0 auto;transform:rotate(-90deg);}
+.ring circle{fill:none;stroke-width:4.5;stroke-linecap:round;}
+.ring .ring__bg{stroke:var(--surface-sunk);}
+.ring .ring__fg{stroke:var(--rose-500);transition:stroke-dasharray .8s var(--ease);}
+
+/* ============================================================
+   Task cards
+   ============================================================ */
+.tasks{display:flex;flex-direction:column;gap:12px;}
+.task{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:16px 16px 16px 19px;
+  box-shadow:var(--shadow-sm);
+  text-align:left;width:100%;
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease),background .4s var(--ease);
+}
+.task::before{
+  content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 3px 3px 0;
+  background:linear-gradient(180deg,var(--peach-400),var(--rose-500));
+  opacity:.85;transition:opacity .3s var(--ease);
+}
+.task:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--rose-200);}
+.task:active{transform:scale(.985);}
+.task__cat{
+  display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--rose-600);margin-bottom:5px;
+}
+.task__title{
+  display:block;font-family:var(--font-display);font-weight:600;font-size:16.5px;
+  letter-spacing:-.015em;color:var(--ink-900);line-height:1.28;margin-bottom:4px;text-wrap:balance;
+}
+.task__note{display:block;font-size:12.5px;line-height:1.45;color:var(--ink-500);font-weight:500;max-width:34ch;}
+.task__xp{
+  display:inline-flex;align-items:center;gap:4px;margin-top:9px;
+  font-size:11.5px;font-weight:700;color:var(--rose-600);
+  background:var(--rose-100);border-radius:var(--r-xs);padding:4px 8px;
+}
+.task__check{
+  width:38px;height:38px;border-radius:50%;flex:0 0 auto;
+  border:2px solid var(--rose-200);background:var(--surface-soft);
+  display:grid;place-items:center;
+  transition:background .35s var(--spring),border-color .35s var(--ease),transform .45s var(--spring),box-shadow .35s var(--ease);
+}
+.task__check svg{opacity:0;transform:scale(.4);transition:opacity .3s var(--ease) .05s,transform .45s var(--spring) .05s;}
+
+.task.is-done{background:linear-gradient(140deg,#FFFFFF,#FDF1F6);border-color:var(--rose-150);}
+.task.is-done::before{opacity:.28;}
+.task.is-done .task__title{color:var(--ink-500);}
+.task.is-done .task__note,.task.is-done .task__cat{color:var(--ink-400);}
+.task.is-done .task__xp{background:var(--ok-soft);color:var(--ok);}
+.task.is-done .task__check{
+  background:linear-gradient(145deg,var(--rose-400),var(--rose-600));
+  border-color:transparent;transform:scale(1.06);
+  box-shadow:0 6px 16px rgba(194,78,118,.34);
+}
+.task.is-done .task__check svg{opacity:1;transform:scale(1);}
+.task.is-pop{animation:task-pop .55s var(--spring);}
+@keyframes task-pop{0%{transform:scale(1);}38%{transform:scale(1.03);}100%{transform:scale(1);}}
+
+.all-done{
+  margin-top:12px;padding:14px 16px;border-radius:var(--r-md);
+  background:linear-gradient(135deg,#FDF0F5,#FCE9E2);
+  border:1px solid var(--rose-150);
+  display:flex;gap:12px;align-items:center;
+}
+.all-done p{margin:0;font-size:13px;line-height:1.45;font-weight:600;color:var(--ink-800);}
+.all-done p i{display:block;font-style:normal;font-weight:500;color:var(--ink-500);font-size:12px;margin-top:2px;}
+
+/* ============================================================
+   Streak
+   ============================================================ */
+/* The one saturated moment in the app. Every stop is dark enough that
+   white text on it clears WCAG AA at body size. */
+.streak{
+  position:relative;overflow:hidden;border-radius:var(--r-lg);
+  background:linear-gradient(140deg,#BB4C76 0%,#A63D63 48%,#B5545A 100%);
+  color:#FFFFFF;padding:18px 18px 16px;
+  box-shadow:var(--shadow-rose);
+}
+.streak::before{
+  content:"";position:absolute;width:230px;height:230px;right:-78px;top:-104px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.26),rgba(255,255,255,0) 68%);
+}
+.streak__top{display:flex;align-items:center;gap:13px;position:relative;}
+/* Inset wells are tinted dark, not light, so the white marks on them stay legible */
+.streak__flame{
+  width:50px;height:50px;border-radius:16px;flex:0 0 auto;
+  background:rgba(60,14,32,.16);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
+  display:grid;place-items:center;
+}
+.streak__flame.is-lit svg{animation:flicker 2.8s ease-in-out infinite;transform-origin:50% 80%;}
+@keyframes flicker{0%,100%{transform:scale(1) translateY(0);}50%{transform:scale(1.08) translateY(-1px);}}
+.streak__n{font-family:var(--font-display);font-weight:700;font-size:36px;line-height:1;letter-spacing:-.035em;}
+.streak__n small{font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:0;margin-left:6px;opacity:.9;}
+.streak__best{font-size:12px;font-weight:600;opacity:.94;margin-top:4px;}
+.streak__shield{
+  margin-left:auto;text-align:center;font-size:10.5px;font-weight:600;
+  background:rgba(60,14,32,.18);border-radius:var(--r-xs);padding:6px 10px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);line-height:1.35;
+}
+.streak__shield b{display:block;font-size:15px;font-family:var(--font-display);font-weight:700;}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px;position:relative;}
+.week__d{text-align:center;}
+.week__d span{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;margin-bottom:5px;}
+.week__dot{
+  height:28px;border-radius:var(--r-xs);
+  background:rgba(60,14,32,.17);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+  display:grid;place-items:center;color:transparent;
+}
+.week__dot.is-hit{background:#FFFFFF;box-shadow:0 3px 8px rgba(90,20,50,.22);color:var(--rose-700);}
+.week__dot.is-shield{background:rgba(255,255,255,.72);color:#A63D63;}
+.week__dot.is-today{box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);}
+.week__dot.is-hit.is-today{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 3px 8px rgba(120,40,70,.18);}
+.streak__msg{margin:14px 0 0;font-size:12.5px;font-weight:500;line-height:1.5;opacity:.95;position:relative;}
+
+/* ============================================================
+   Cards, nudge, buttons
+   ============================================================ */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:18px;box-shadow:var(--shadow-sm);
+}
+.nudge{
+  display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;
+  background:linear-gradient(135deg,#FFFFFF,#FDF3F7);
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:15px 16px;box-shadow:var(--shadow-sm);width:100%;text-align:left;
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease);
+}
+.nudge:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.nudge:active{transform:scale(.985);}
+.nudge__ico{width:40px;height:40px;border-radius:13px;background:var(--rose-100);display:grid;place-items:center;color:var(--rose-600);}
+.nudge b{display:block;font-family:var(--font-display);font-weight:600;font-size:14.5px;color:var(--ink-900);letter-spacing:-.01em;}
+.nudge span{display:block;font-size:12px;color:var(--ink-500);font-weight:500;margin-top:2px;}
+.nudge__arrow{color:var(--rose-400);}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;
+  transition:transform .22s var(--ease),box-shadow .25s var(--ease),background .25s var(--ease);
+}
+.btn--primary{background:linear-gradient(145deg,var(--rose-500),var(--rose-700));color:#FFFFFF;box-shadow:0 6px 16px rgba(194,78,118,.3);}
+.btn--primary:hover{box-shadow:0 9px 22px rgba(194,78,118,.38);}
+.btn--primary:active{transform:translateY(1px) scale(.99);}
+.btn--primary[disabled]{background:var(--surface-sunk);color:var(--ink-400);box-shadow:none;cursor:default;}
+.btn--ghost{background:var(--surface);border:1px solid var(--rose-200);color:var(--rose-600);}
+.btn--ghost:hover{background:var(--rose-100);}
+.btn--block{width:100%;}
+
+/* ============================================================
+   Tab bar
+   ============================================================ */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:20;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));
+  background:rgba(255,250,252,.9);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-top:1px solid var(--line);
+}
+@media (min-width:620px){.tabbar{border-radius:0 0 33px 33px;}}
+@media (prefers-reduced-transparency:reduce){.tabbar{background:#FFFAFC;backdrop-filter:none;-webkit-backdrop-filter:none;}}
+.tab{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:7px 0 5px;border-radius:var(--r-sm);color:var(--ink-400);
+  transition:color .25s var(--ease),background .25s var(--ease);
+}
+.tab span{font-size:10.5px;font-weight:600;}
+.tab svg{transition:transform .4s var(--spring);}
+.tab:hover{color:var(--rose-400);}
+.tab.is-active{color:var(--rose-600);background:var(--rose-100);}
+.tab.is-active svg{transform:translateY(-1px) scale(1.06);}
+.tab__dot{
+  position:absolute;top:7px;left:calc(50% + 9px);
+  width:7px;height:7px;border-radius:50%;background:var(--rose-500);
+  box-shadow:0 0 0 2.5px #FFFAFC;
+}
+
+/* ============================================================
+   Journal
+   ============================================================ */
+.mood-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 16px;}
+.mood{
+  border:1px solid var(--line);background:var(--surface-soft);border-radius:var(--r-sm);
+  padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:transform .3s var(--spring),background .25s var(--ease),border-color .25s var(--ease);
+}
+.mood span{font-size:10px;font-weight:700;color:var(--ink-500);letter-spacing:.01em;}
+.mood svg{color:var(--rose-400);transition:color .25s var(--ease);}
+.mood:hover{background:var(--rose-100);}
+.mood.is-on{background:linear-gradient(145deg,var(--rose-500),var(--rose-700));border-color:transparent;transform:translateY(-2px);box-shadow:0 6px 14px rgba(194,78,118,.28);}
+.mood.is-on span{color:#FFFFFF;}
+.mood.is-on svg{color:#FFFFFF;}
+
+.prompt{
+  background:linear-gradient(135deg,#FDF0F5,#FCEBE5);
+  border:1px solid var(--rose-150);border-radius:var(--r-md);
+  padding:13px 15px;margin-bottom:12px;
+}
+.prompt b{display:block;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rose-600);margin-bottom:5px;}
+.prompt p{margin:0;font-family:var(--font-display);font-weight:500;font-size:14.5px;line-height:1.42;color:var(--ink-900);text-wrap:balance;}
+
+.entry-box{
+  width:100%;min-height:150px;resize:vertical;
+  border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--surface-soft);padding:14px;
+  font-size:14px;line-height:1.6;color:var(--ink-900);font-weight:500;
+  transition:border-color .25s var(--ease),background .25s var(--ease);
+}
+.entry-box::placeholder{color:var(--ink-400);}
+.entry-box:focus{outline:none;border-color:var(--rose-400);background:var(--surface);box-shadow:0 0 0 3px rgba(232,150,178,.22);}
+.entry-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;}
+.entry-foot small{font-size:11.5px;font-weight:600;color:var(--ink-400);}
+
+.log{display:flex;flex-direction:column;gap:10px;}
+.log__item{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:14px 15px;box-shadow:var(--shadow-sm);
+}
+.log__head{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.log__date{font-family:var(--font-display);font-weight:600;font-size:13.5px;color:var(--ink-900);letter-spacing:-.01em;}
+.log__mood{
+  margin-left:auto;display:inline-flex;align-items:center;gap:5px;
+  font-size:10.5px;font-weight:700;color:var(--rose-600);
+  background:var(--rose-100);border-radius:var(--r-xs);padding:3px 8px;
+}
+.log__text{margin:0;font-size:13px;line-height:1.6;color:var(--ink-600);font-weight:500;white-space:pre-wrap;}
+
+.empty{
+  text-align:center;padding:34px 22px;border-radius:var(--r-lg);
+  background:var(--surface-soft);border:1px dashed var(--rose-200);
+}
+.empty svg{color:var(--rose-300);margin-bottom:10px;}
+.empty b{display:block;font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--ink-800);margin-bottom:4px;}
+.empty p{margin:0 auto;font-size:12.5px;line-height:1.55;color:var(--ink-500);max-width:30ch;font-weight:500;}
+
+/* ============================================================
+   Studio (character + shop)
+   ============================================================ */
+.studio-stage{
+  position:relative;border-radius:var(--r-lg);overflow:hidden;
+  background:linear-gradient(168deg,#FFFFFF 0%,#FDEBF2 52%,#F9D9E6 100%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:var(--shadow-md);
+  aspect-ratio:1/1;max-height:330px;margin-bottom:6px;
+}
+.studio-stage svg.avatar{width:100%;height:100%;display:block;}
+.studio-stage__name{
+  position:absolute;left:16px;top:14px;
+  font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:-.01em;
+  color:var(--ink-900);
+  background:rgba(255,255,255,.82);border-radius:var(--r-sm);padding:6px 11px;
+  box-shadow:var(--shadow-sm);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.studio-stage__lvl{
+  position:absolute;right:16px;top:14px;
+  font-size:11px;font-weight:700;color:#FFFFFF;
+  background:linear-gradient(145deg,var(--rose-500),var(--rose-700));
+  border-radius:var(--r-xs);padding:6px 10px;
+  box-shadow:0 4px 12px rgba(160,58,93,.3);
+}
+
+.cats{
+  display:flex;gap:7px;overflow-x:auto;padding:14px 20px 12px;margin:0 -20px;
+  scrollbar-width:none;
+}
+.cats::-webkit-scrollbar{display:none;}
+.cat{
+  flex:0 0 auto;padding:9px 14px;border-radius:var(--r-sm);
+  background:var(--surface);border:1px solid var(--line);
+  font-size:12.5px;font-weight:700;color:var(--ink-600);
+  transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease);
+}
+.cat:hover{border-color:var(--rose-200);color:var(--rose-600);}
+.cat.is-on{background:linear-gradient(145deg,var(--rose-500),var(--rose-700));color:#FFFFFF;border-color:transparent;box-shadow:0 5px 13px rgba(194,78,118,.28);}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
+.item{
+  position:relative;display:flex;flex-direction:column;gap:0;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-md);
+  overflow:hidden;box-shadow:var(--shadow-sm);text-align:center;
+  transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .28s var(--ease);
+}
+.item:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--rose-200);}
+.item:active{transform:scale(.98);}
+.item__prev{
+  aspect-ratio:1/1;width:100%;
+  background:radial-gradient(84% 78% at 50% 34%,#FFFFFF 0%,#FDEEF4 78%,#FAE1EB 100%);
+  display:block;
+}
+.item__prev svg{width:100%;height:100%;display:block;}
+.item__foot{padding:8px 6px 9px;border-top:1px solid var(--line);background:var(--surface);}
+.item__name{display:block;font-size:11px;font-weight:700;color:var(--ink-800);line-height:1.25;margin-bottom:3px;}
+.item__cost{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--rose-600);}
+.item__cost.is-owned{color:var(--ink-400);}
+.item__cost.is-locked{color:var(--ink-400);}
+.item.is-equipped{border-color:var(--rose-500);box-shadow:0 0 0 3px rgba(217,100,139,.14),var(--shadow-md);}
+.item.is-equipped .item__foot{background:var(--rose-100);}
+.item.is-locked .item__prev{filter:grayscale(.55) opacity(.55);}
+.item__tag{
+  position:absolute;top:7px;right:7px;z-index:2;
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  background:var(--rose-500);color:#FFFFFF;box-shadow:0 3px 8px rgba(160,58,93,.3);
+}
+.item__tag.is-lock{background:rgba(255,255,255,.94);color:var(--ink-400);box-shadow:var(--shadow-sm);}
+
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
+.sw{
+  aspect-ratio:1/1;border-radius:var(--r-sm);border:2.5px solid transparent;
+  box-shadow:var(--shadow-sm),inset 0 0 0 1px rgba(0,0,0,.06);
+  transition:transform .25s var(--spring),border-color .25s var(--ease);
+}
+.sw:hover{transform:scale(1.06);}
+.sw.is-on{border-color:var(--rose-500);transform:scale(1.06);}
+.sw-label{margin:20px 2px 10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-400);}
+
+/* ============================================================
+   Profile
+   ============================================================ */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.stat{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:14px 15px;box-shadow:var(--shadow-sm);
+}
+.stat b{display:block;font-family:var(--font-display);font-weight:700;font-size:24px;letter-spacing:-.03em;color:var(--ink-900);line-height:1.1;}
+.stat span{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-400);margin-top:4px;}
+.stat--accent{background:linear-gradient(140deg,#FDF0F5,#FCE9E2);border-color:var(--rose-150);}
+.stat--accent b{color:var(--rose-700);}
+
+.name-field{display:flex;gap:9px;align-items:center;}
+.name-field input{
+  flex:1 1 auto;min-width:0;padding:11px 13px;border-radius:var(--r-sm);
+  border:1px solid var(--line);background:var(--surface-soft);
+  font-size:14px;font-weight:600;color:var(--ink-900);
+  transition:border-color .25s var(--ease),background .25s var(--ease);
+}
+.name-field input:focus{outline:none;border-color:var(--rose-400);background:var(--surface);box-shadow:0 0 0 3px rgba(232,150,178,.22);}
+.field-label{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-400);margin-bottom:7px;}
+
+.road{display:flex;flex-direction:column;gap:0;}
+.road__row{display:grid;grid-template-columns:auto 1fr;gap:13px;padding:11px 0;}
+.road__mark{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:14px;
+  background:var(--surface-sunk);color:var(--ink-500);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.road__row.is-done .road__mark{background:linear-gradient(145deg,var(--rose-400),var(--rose-600));color:#FFFFFF;box-shadow:0 4px 11px rgba(194,78,118,.26);}
+.road__row.is-next .road__mark{background:var(--surface);color:var(--rose-600);box-shadow:inset 0 0 0 2px var(--rose-400);}
+.road__txt b{display:block;font-family:var(--font-display);font-weight:600;font-size:14px;color:var(--ink-900);letter-spacing:-.01em;}
+.road__txt span{display:block;font-size:12px;color:var(--ink-500);font-weight:500;margin-top:2px;line-height:1.45;}
+.road__row + .road__row{border-top:1px solid var(--line);}
+
+.badges{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.badge{
+  display:flex;gap:11px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:12px 13px;box-shadow:var(--shadow-sm);
+}
+.badge__ico{width:34px;height:34px;border-radius:11px;background:var(--surface-sunk);color:var(--ink-400);display:grid;place-items:center;flex:0 0 auto;}
+.badge b{display:block;font-size:12.5px;font-weight:700;color:var(--ink-500);line-height:1.2;}
+.badge span{display:block;font-size:10.5px;color:var(--ink-400);font-weight:500;margin-top:2px;line-height:1.3;}
+.badge.is-earned{background:linear-gradient(140deg,#FFFFFF,#FDF1F6);border-color:var(--rose-150);}
+.badge.is-earned .badge__ico{background:linear-gradient(145deg,var(--rose-400),var(--rose-600));color:#FFFFFF;box-shadow:0 4px 11px rgba(194,78,118,.26);}
+.badge.is-earned b{color:var(--ink-900);}
+.badge.is-earned span{color:var(--ink-500);}
+
+/* ============================================================
+   Feedback layer - xp float, petals, toast, level up
+   ============================================================ */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden;}
+.xp-float{
+  position:absolute;transform:translate(-50%,-50%);
+  font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:-.02em;
+  color:var(--rose-600);text-shadow:0 2px 10px rgba(255,255,255,.9);
+  animation:xp-rise 1.15s var(--ease) forwards;
+}
+@keyframes xp-rise{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.7);}
+  22%{opacity:1;transform:translate(-50%,-58%) scale(1.06);}
+  60%{opacity:1;}
+  100%{opacity:0;transform:translate(-50%,-142%) scale(.96);}
+}
+.petal{
+  position:absolute;width:9px;height:11px;border-radius:56% 44% 60% 40%;
+  will-change:transform,opacity;
+  animation:petal-fly .95s var(--ease) forwards;
+}
+@keyframes petal-fly{
+  0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(.5);}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1);}
+}
+
+.toast{
+  position:absolute;left:50%;bottom:96px;transform:translateX(-50%);
+  z-index:45;display:flex;align-items:center;gap:9px;
+  background:var(--ink-900);color:#FFFFFF;
+  border-radius:var(--r-sm);padding:11px 15px;
+  font-size:13px;font-weight:600;
+  box-shadow:0 12px 30px rgba(74,44,61,.34);
+  animation:toast-in .4s var(--spring) forwards;
+  max-width:88%;
+}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,14px);}to{opacity:1;transform:translate(-50%,0);}}
+.toast.is-out{animation:toast-out .32s var(--ease) forwards;}
+@keyframes toast-out{to{opacity:0;transform:translate(-50%,10px);}}
+
+.modal{
+  position:absolute;inset:0;z-index:60;
+  display:grid;place-items:center;padding:26px;
+  background:rgba(74,44,61,.42);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  animation:fade-in .3s var(--ease) both;
+}
+@keyframes fade-in{from{opacity:0;}to{opacity:1;}}
+.modal__box{
+  position:relative;overflow:hidden;
+  width:100%;max-width:320px;text-align:center;
+  background:linear-gradient(168deg,#FFFFFF 0%,#FEF1F6 58%,#FDE5EE 100%);
+  border-radius:28px;padding:28px 24px 22px;
+  box-shadow:0 26px 60px rgba(74,44,61,.3);
+  animation:pop-in .55s var(--spring) both;
+}
+@keyframes pop-in{from{opacity:0;transform:scale(.86) translateY(16px);}to{opacity:1;transform:none;}}
+.modal__box::before{
+  content:"";position:absolute;width:260px;height:260px;left:50%;top:-140px;margin-left:-130px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,161,142,.34),rgba(242,161,142,0) 68%);
+}
+.modal__eyebrow{position:relative;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-600);}
+.modal__ring{position:relative;width:112px;height:112px;margin:14px auto 4px;display:grid;place-items:center;}
+.modal__ring .halo{
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,var(--peach-400),var(--rose-500),var(--rose-700),var(--peach-400));
+  animation:spin 7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.modal__ring .core{
+  position:relative;width:92px;height:92px;border-radius:50%;
+  background:linear-gradient(150deg,#FFFFFF,#FDEBF2);
+  display:grid;place-items:center;
+  box-shadow:inset 0 2px 6px rgba(154,86,118,.12);
+}
+.modal__ring .core b{font-family:var(--font-display);font-weight:700;font-size:40px;letter-spacing:-.045em;color:var(--rose-700);line-height:1;}
+.modal__ring .core i{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-400);margin-top:2px;}
+.modal__box h3{position:relative;margin:8px 0 6px;font-family:var(--font-display);font-weight:600;font-size:22px;letter-spacing:-.03em;color:var(--ink-900);text-wrap:balance;}
+.modal__box p{position:relative;margin:0 auto 18px;font-size:13px;line-height:1.55;color:var(--ink-600);font-weight:500;max-width:27ch;}
+.unlock-strip{
+  position:relative;display:flex;gap:8px;justify-content:center;margin:0 0 18px;
+}
+.unlock-strip .u{
+  width:64px;border-radius:var(--r-sm);overflow:hidden;
+  background:radial-gradient(84% 78% at 50% 34%,#FFFFFF,#FBE3EC);
+  box-shadow:var(--shadow-sm);border:1px solid var(--line);
+}
+.unlock-strip .u svg{width:100%;height:62px;display:block;}
+.unlock-strip .u em{
+  display:flex;align-items:center;justify-content:center;min-height:30px;
+  font-style:normal;font-size:9.5px;font-weight:700;line-height:1.2;color:var(--ink-500);
+  padding:4px 3px 5px;background:var(--surface);border-top:1px solid var(--line);text-align:center;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .screen.is-active{animation:none;}
+  .petal{display:none;}
+}
+</style>
+
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="topbar__mark" aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21c0-4.4 2.6-7 7-7 0 4.4-2.6 7-7 7z"/>
+        <path d="M12 21c0-4.4-2.6-7-7-7 0 4.4 2.6 7 7 7z"/>
+        <path d="M12 21V9"/>
+        <path d="M12 9a3.4 3.4 0 1 0 0-6 3.4 3.4 0 0 0 0 6z"/>
+      </svg>
+    </div>
+    <div class="topbar__name">Bloomkeeper</div>
+    <div class="wallet" id="wallet" title="XP available to spend in the Studio">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.4l1.75 4.85L18.6 10l-4.85 1.75L12 16.6l-1.75-4.85L5.4 10l4.85-1.75z"/></svg>
+      <span id="walletVal">0</span>
+    </div>
+  </header>
+
+  <div class="scroll" id="scroll">
+
+    <!-- ============ TODAY ============ -->
+    <section class="screen is-active" id="screen-today">
+      <h1 class="greeting" id="greeting">Good morning</h1>
+      <p class="subline" id="dateline"></p>
+
+      <div class="hero">
+        <div class="stage hero__stage" id="heroStage"></div>
+        <div class="hero__side">
+          <div class="lvl-row">
+            <div class="lvl-badge" id="lvlBadge">1</div>
+            <div class="lvl-meta">
+              <b id="lvlTitle">Level 1</b>
+              <span id="lvlName">First Light</span>
+            </div>
+          </div>
+          <div>
+            <div class="bar"><div class="bar__fill" id="lvlBar" style="width:0%"></div></div>
+            <div class="bar__cap"><span id="lvlNow">0 XP</span><span id="lvlNext">150 to go</span></div>
+          </div>
+          <div class="today-chip">
+            <svg class="ring" viewBox="0 0 32 32" aria-hidden="true">
+              <circle class="ring__bg" cx="16" cy="16" r="13"/>
+              <circle class="ring__fg" id="todayRing" cx="16" cy="16" r="13" stroke-dasharray="0 82"/>
+            </svg>
+            <div class="today-chip__txt"><i>Today</i><span id="todayCount">0 of 2 done</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h2>Today&rsquo;s focus</h2>
+        <span id="focusHint">Two small things</span>
+      </div>
+      <div class="tasks" id="taskList"></div>
+      <div id="allDoneSlot"></div>
+
+      <div class="sec-head"><h2>Your streak</h2></div>
+      <div class="streak">
+        <div class="streak__top">
+          <div class="streak__flame" id="flameWrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+              <path d="M12.6 2.2c.3 2.6-1 3.9-2.3 5.2-1.4 1.4-2.8 2.8-2.8 5.5A5.7 5.7 0 0 0 13.2 19c-.9-.6-1.4-1.6-1.4-2.7 0-1.6 1-2.5 1.9-3.4.8-.8 1.5-1.6 1.5-2.9 1.5 1.4 2.4 3.3 2.4 5.3A6.7 6.7 0 0 1 11 21.8 6.9 6.9 0 0 1 4.6 15c0-4 2.4-6 4.4-7.9 1.7-1.6 3.2-3 3.6-4.9z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="streak__n"><span id="streakN">0</span><small id="streakUnit">days</small></div>
+            <div class="streak__best">Best so far <b id="streakBest">0</b></div>
+          </div>
+          <div class="streak__shield" title="A grace day protects your streak if life gets in the way">
+            <b id="shieldN">1</b>
+            <span id="shieldWord">grace day</span>
+          </div>
+        </div>
+        <div class="week" id="week"></div>
+        <p class="streak__msg" id="streakMsg"></p>
+      </div>
+
+      <div class="sec-head"><h2>Reflection</h2></div>
+      <button class="nudge" id="journalNudge">
+        <span class="nudge__ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.6A2.6 2.6 0 0 1 6.6 3H20v14.4H6.6A2.6 2.6 0 0 0 4 20z"/><path d="M8 7.5h8M8 11h5.5"/></svg>
+        </span>
+        <span>
+          <b id="nudgeTitle">Write today&rsquo;s entry</b>
+          <span id="nudgeSub">A few honest lines, plus 20 XP</span>
+        </span>
+        <span class="nudge__arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </span>
+      </button>
+    </section>
+
+    <!-- ============ JOURNAL ============ -->
+    <section class="screen" id="screen-journal">
+      <h1 class="greeting">Journal</h1>
+      <p class="subline" id="journalSub">One page a day is plenty.</p>
+
+      <div class="card">
+        <span class="field-label">How is today feeling?</span>
+        <div class="mood-row" id="moodRow"></div>
+        <div class="prompt">
+          <b>Today&rsquo;s prompt</b>
+          <p id="promptText"></p>
+        </div>
+        <textarea class="entry-box" id="entryBox" placeholder="Start anywhere. Nobody is reading this but you."></textarea>
+        <div class="entry-foot">
+          <small id="entryMeta">Not saved yet</small>
+          <button class="btn btn--primary" id="saveEntry">Save entry</button>
+        </div>
+      </div>
+
+      <div class="sec-head"><h2>Earlier pages</h2><span id="logCount"></span></div>
+      <div class="log" id="log"></div>
+    </section>
+
+    <!-- ============ STUDIO ============ -->
+    <section class="screen" id="screen-studio">
+      <h1 class="greeting">Studio</h1>
+      <p class="subline">Spend the XP you have earned on how she looks.</p>
+
+      <div class="studio-stage" id="studioStage">
+        <div class="studio-stage__name" id="studioName">You</div>
+        <div class="studio-stage__lvl" id="studioLvl">Level 1</div>
+      </div>
+
+      <div class="cats" id="cats"></div>
+      <div id="shopBody"></div>
+    </section>
+
+    <!-- ============ PROFILE ============ -->
+    <section class="screen" id="screen-profile">
+      <h1 class="greeting">Profile</h1>
+      <p class="subline" id="profileSub">Everything you have built so far.</p>
+
+      <div class="card" style="margin-bottom:16px;">
+        <span class="field-label">Your name</span>
+        <div class="name-field">
+          <input id="nameInput" maxlength="18" placeholder="Your name" autocomplete="off">
+          <button class="btn btn--ghost" id="saveName">Save</button>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="sec-head"><h2>The road ahead</h2></div>
+      <div class="card"><div class="road" id="road"></div></div>
+
+      <div class="sec-head"><h2>Milestones</h2><span id="badgeCount"></span></div>
+      <div class="badges" id="badges"></div>
+
+      <div class="sec-head"><h2>Start over</h2></div>
+      <div class="card">
+        <p style="margin:0 0 13px;font-size:12.5px;line-height:1.6;color:var(--ink-500);font-weight:500;">
+          This clears your level, XP, streak, wardrobe and every journal page on this device. It cannot be undone.
+        </p>
+        <button class="btn btn--ghost btn--block" id="resetBtn">Reset all progress</button>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <button class="tab is-active" data-tab="today" aria-current="page">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="tab" data-tab="journal">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.6A2.6 2.6 0 0 1 6.6 3H20v14.4H6.6A2.6 2.6 0 0 0 4 20z"/><path d="M8 7.5h8M8 11h5.5"/></svg>
+      <span>Journal</span>
+    </button>
+    <button class="tab" data-tab="studio">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4a2.1 2.1 0 1 1 2.1 2.1c-1.16 0-2.1.94-2.1 2.1v1"/><path d="M12 11.6L4.3 16.9a1.1 1.1 0 0 0 .62 2.01h14.16a1.1 1.1 0 0 0 .62-2.01z"/></svg>
+      <span>Studio</span>
+    </button>
+    <button class="tab" data-tab="profile">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <div class="fx" id="fx"></div>
+</div>
+
+<script>
+/* ============================================================
+   Bloomkeeper
+   A daily growth journal with two tasks a day, XP, streaks and
+   a character you dress with what you earn.
+   Vanilla JS, no dependencies, state in localStorage.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- small helpers ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var clamp = function (n, a, b) { return Math.max(a, Math.min(b, n)); };
+  var fmt = function (n) { return n.toLocaleString("en-US"); };
+
+  var DAY = 86400000;
+  function keyOf(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function dateOf(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function todayKey() { return keyOf(new Date()); }
+  function shiftKey(k, n) { var d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); }
+  function dayIndex(k) { var d = dateOf(k); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY); }
+
+  /* ============================================================
+     1. Task pool
+     ============================================================ */
+  var TASKS = [
+    { c: "Body", t: "Drink a full glass of water, three times", n: "Once in the morning, once at lunch, once tonight.", x: 50 },
+    { c: "Body", t: "Move for 15 minutes", n: "A walk, a stretch, a dance in your room. It all counts.", x: 60 },
+    { c: "Body", t: "Sleep with your phone across the room", n: "Charge it out of arm's reach tonight.", x: 55 },
+    { c: "Body", t: "Eat one meal without a screen", n: "Just the food and your own thoughts.", x: 50 },
+    { c: "Body", t: "Stretch for five minutes before bed", n: "Neck, shoulders, back. Slowly.", x: 45 },
+    { c: "Body", t: "Step outside for fresh air", n: "Ten minutes of real daylight, even if it is grey.", x: 45 },
+    { c: "Body", t: "Do a short workout", n: "Fifteen minutes at your own pace beats an hour you skip.", x: 65 },
+
+    { c: "Mind", t: "Read for 15 minutes", n: "Any book. Set a timer and let yourself stop after.", x: 60 },
+    { c: "Mind", t: "Learn one new thing", n: "A word, a fact, a skill. Write down what stuck.", x: 60 },
+    { c: "Mind", t: "Watch something that teaches you", n: "Swap one scroll session for one thing worth knowing.", x: 50 },
+    { c: "Mind", t: "Write down a question you keep avoiding", n: "You do not have to answer it today.", x: 55 },
+    { c: "Mind", t: "Plan tomorrow in three lines", n: "The one thing that matters, one that helps, one that is kind.", x: 55 },
+    { c: "Mind", t: "Revisit something you gave up on", n: "Five minutes back in it. That is the whole task.", x: 65 },
+    { c: "Mind", t: "Practise something for 20 minutes", n: "An instrument, a language, a craft. Repetition is the point.", x: 70 },
+
+    { c: "Space", t: "Clear one surface completely", n: "Desk, nightstand, or the chair with the clothes on it.", x: 55 },
+    { c: "Space", t: "Make your bed properly", n: "Two minutes that change how the room feels all day.", x: 40 },
+    { c: "Space", t: "Clean your room", n: "Pick a corner if the whole room feels like too much.", x: 70 },
+    { c: "Space", t: "Throw away five things", n: "Empty packaging, dried-out pens, clothes you never wear.", x: 50 },
+    { c: "Space", t: "Deal with one thing you have been putting off", n: "The email, the appointment, the form.", x: 70 },
+    { c: "Space", t: "Tidy your camera roll or downloads folder", n: "Delete the duplicates. Keep what you love.", x: 45 },
+    { c: "Space", t: "Put away the pile you keep walking past", n: "The laundry, the bag, the papers. Ten minutes.", x: 50 },
+
+    { c: "Heart", t: "Message someone you miss", n: "No occasion needed. Just say you thought of them.", x: 55 },
+    { c: "Heart", t: "Tell someone what you appreciate about them", n: "Be specific. Vague compliments do not land.", x: 55 },
+    { c: "Heart", t: "Write something positive about yourself", n: "Something true, not something flattering.", x: 60 },
+    { c: "Heart", t: "Write down three things you are grateful for", n: "Small and ordinary counts more than grand.", x: 50 },
+    { c: "Heart", t: "Forgive yourself for one thing", n: "Say it out loud if you can. Then let the day continue.", x: 60 },
+    { c: "Heart", t: "Do one small thing for someone else", n: "No credit, no post about it.", x: 55 },
+    { c: "Heart", t: "Say no to one thing you do not want to do", n: "A full sentence. No apology attached.", x: 65 },
+
+    { c: "Growth", t: "Do the thing you have been avoiding for 10 minutes", n: "Ten minutes, then you are free to stop.", x: 70 },
+    { c: "Growth", t: "Ask for something you want", n: "Help, feedback, a favour, a chance.", x: 70 },
+    { c: "Growth", t: "Finish something that is 90 percent done", n: "The last stretch is where things get abandoned.", x: 65 },
+    { c: "Growth", t: "Track what you spent today", n: "No judgement. Just look at the numbers.", x: 50 },
+    { c: "Growth", t: "Set one boundary and keep it today", n: "A time you stop working, a message you do not answer.", x: 65 },
+    { c: "Growth", t: "Redo something you did badly", n: "Better the second time is still better.", x: 60 },
+    { c: "Growth", t: "Write down one goal and the first real step", n: "The step should take under an hour.", x: 60 },
+
+    { c: "Calm", t: "Spend 20 minutes without your phone", n: "Leave it in another room and set a timer.", x: 60 },
+    { c: "Calm", t: "Sit still for five minutes", n: "No music, no podcast. Let it be boring.", x: 45 },
+    { c: "Calm", t: "Take a slow shower with no rush", n: "Warm water, no phone, no hurrying.", x: 45 },
+    { c: "Calm", t: "Go to bed 30 minutes earlier", n: "Start winding down before you feel tired.", x: 60 },
+    { c: "Calm", t: "Unfollow accounts that make you feel small", n: "Your feed is a room. Decide who is in it.", x: 55 },
+    { c: "Calm", t: "Do one thing purely because you enjoy it", n: "Not productive, not for anyone else.", x: 50 },
+    { c: "Calm", t: "Put on music and do nothing else", n: "One album, one song, full attention.", x: 45 }
+  ];
+
+  var PROMPTS = [
+    "What is one thing you handled better today than you would have a year ago?",
+    "Where did you spend your energy today, and was it worth it?",
+    "What do you want to remember about today in five years?",
+    "What did you avoid today, and what was underneath the avoiding?",
+    "Who made today easier, and have you told them?",
+    "What is something you did today that nobody noticed?",
+    "What would you tell a friend who had the exact day you just had?",
+    "What is currently taking up the most room in your head?",
+    "Name one thing you are proud of from this week.",
+    "What are you ready to stop carrying?",
+    "What felt good today, and can you make more room for it?",
+    "What did you learn about yourself this week?",
+    "Where were you kind to yourself today?",
+    "What is one small thing that would make tomorrow better?"
+  ];
+
+  var MOODS = [
+    { id: 0, label: "Low", d: "M8 15.5c1.4-1.6 6.6-1.6 8 0" },
+    { id: 1, label: "Off", d: "M8 14.6h8" },
+    { id: 2, label: "Okay", d: "M8 14.2c1.4.9 6.6.9 8 0" },
+    { id: 3, label: "Good", d: "M7.6 13.4c1.6 2.3 7.2 2.3 8.8 0" },
+    { id: 4, label: "Great", d: "M7.2 12.8c1.8 3.4 7.8 3.4 9.6 0" }
+  ];
+
+  var LEVEL_NAMES = ["First Light", "Small Steps", "Steady", "Rooted", "Blooming", "Bright", "Grounded", "Radiant", "Unshaken", "Flourishing"];
+  function levelName(l) { return l <= LEVEL_NAMES.length ? LEVEL_NAMES[l - 1] : "Flourishing " + (l - LEVEL_NAMES.length + 1); }
+  function needFor(l) { return 150 + (l - 1) * 90; }
+  function levelFromXp(total) {
+    var l = 1, acc = 0;
+    while (acc + needFor(l) <= total && l < 99) { acc += needFor(l); l++; }
+    return { level: l, into: total - acc, need: needFor(l) };
+  }
+
+  /* ============================================================
+     2. Avatar palettes and item catalogue
+     ============================================================ */
+  var SKINS = [
+    { id: "s1", c: "#F7DDCC", sh: "#EAC5AF" },
+    { id: "s2", c: "#F0CAAD", sh: "#DDB08D" },
+    { id: "s3", c: "#E0AA80", sh: "#C99066" },
+    { id: "s4", c: "#C18658", sh: "#A66D43" },
+    { id: "s5", c: "#97623D", sh: "#7D4D2D" },
+    { id: "s6", c: "#6C452A", sh: "#55341E" }
+  ];
+  var HAIRCOLS = [
+    { id: "c1", c: "#38271F", hi: "#523B31" },
+    { id: "c2", c: "#6B4630", hi: "#87604A" },
+    { id: "c3", c: "#A9713F", hi: "#C48E5A" },
+    { id: "c4", c: "#D9A85C", hi: "#EFC684" },
+    { id: "c5", c: "#1D1A1D", hi: "#3B343A" },
+    { id: "c6", c: "#C4667F", hi: "#DE8CA3" },
+    { id: "c7", c: "#8C6FA8", hi: "#AA8DC2" },
+    { id: "c8", c: "#B9B3AF", hi: "#D6D1CD" }
+  ];
+
+  /* colours used across garments, kept inside the rose world plus
+     a few grounded neutrals so outfits read as real clothes */
+  var P = {
+    blush: "#F5C9D8", blushD: "#E3A9BE",
+    rose: "#E48CA8", roseD: "#CB6C8A",
+    berry: "#A9435F", berryD: "#8C3450",
+    cream: "#FBF1E6", creamD: "#EBDCCB",
+    sand: "#D9B389", sandD: "#BE9668",
+    denim: "#8FA6C4", denimD: "#7189AA",
+    slate: "#5D5768", slateD: "#4A4454",
+    sage: "#A8BFAE", sageD: "#8DA795",
+    plum: "#7B4F6B", plumD: "#653F58",
+    peach: "#F5B79F", peachD: "#E39C82",
+    ink: "#3E3440", inkD: "#2E2732",
+    gold: "#E0B375", goldD: "#C6975B",
+    white: "#FFFFFF", whiteD: "#EDE6E8"
+  };
+
+  var ARM_L = "M90 140C79 168 74 200 76 236";
+  var ARM_R = "M150 140C161 168 166 200 164 236";
+
+  /* ---------- hair ---------- */
+  function capCenter(h) {
+    return '<path d="M120 36C98 36 85 51 85 76C85 66 91 57 101 54C111 51 116 55 120 62C124 55 129 51 139 54C149 57 155 66 155 76C155 51 142 36 120 36Z" fill="' + h.c + '"/>' +
+      '<path d="M120 40C106 40 96 47 91 58C99 51 110 49 120 55C130 49 141 51 149 58C144 47 134 40 120 40Z" fill="' + h.hi + '" opacity=".55"/>';
+  }
+  function capFringe(h) {
+    return '<path d="M120 35C97 35 84 51 85 78C87 66 92 61 101 61C110 61 114 65 120 65C126 65 131 61 140 61C148 61 153 66 155 78C156 51 143 35 120 35Z" fill="' + h.c + '"/>' +
+      '<path d="M120 39C108 39 99 44 94 53C104 48 136 48 146 53C141 44 132 39 120 39Z" fill="' + h.hi + '" opacity=".5"/>';
+  }
+  var HAIR = {
+    "wave-long": { name: "Long waves", draw: function (h) {
+      return { back: '<path d="M84 70C84 40 156 40 156 70C163 118 167 168 159 208C154 234 138 227 141 208C145 179 139 150 137 130H103C101 150 95 179 99 208C102 227 86 234 81 208C73 168 77 118 84 70Z" fill="' + h.c + '"/>' +
+        '<path d="M92 96C88 130 88 168 92 198" stroke="' + h.hi + '" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>' +
+        '<path d="M148 96C152 130 152 168 148 198" stroke="' + h.hi + '" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>', front: capCenter(h) };
+    } },
+    "sleek-long": { name: "Sleek long", draw: function (h) {
+      return { back: '<path d="M84 70C84 40 156 40 156 70L159 214C159 226 146 230 140 219L136 128H104L100 219C94 230 81 226 81 214Z" fill="' + h.c + '"/>' +
+        '<path d="M120 44C104 44 94 54 92 72L90 196" stroke="' + h.hi + '" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/>', front: capCenter(h) };
+    } },
+    "bob": { name: "Blunt bob", draw: function (h) {
+      return { back: '<path d="M86 68C86 40 154 40 154 68L157 138C157 152 145 156 139 146C135 128 134 122 134 116H106C106 122 105 128 101 146C95 156 83 152 83 138Z" fill="' + h.c + '"/>', front: capFringe(h) };
+    } },
+    "pony": { name: "High ponytail", draw: function (h) {
+      return { back: '<path d="M86 70C86 42 154 42 154 70L155 116C155 124 149 126 145 120L142 96H98L95 120C91 126 85 124 85 116Z" fill="' + h.c + '"/>' +
+        '<path d="M148 66C176 74 184 116 172 152C166 172 148 172 150 152C156 122 154 96 142 84Z" fill="' + h.c + '"/>' +
+        '<path d="M154 82C168 96 168 126 160 148" stroke="' + h.hi + '" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>', front: capCenter(h) };
+    } },
+    "bun": { name: "Top knot", draw: function (h) {
+      return { back: '<circle cx="120" cy="30" r="20" fill="' + h.c + '"/>' +
+        '<path d="M110 22C114 16 128 15 133 22" stroke="' + h.hi + '" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>' +
+        '<path d="M86 70C86 42 154 42 154 70L155 112C155 120 149 122 145 116L142 96H98L95 116C91 122 85 120 85 112Z" fill="' + h.c + '"/>', front: capCenter(h) };
+    } },
+    "braids": { name: "Twin braids", draw: function (h) {
+      var s = "";
+      var ys = [116, 134, 152, 170, 186];
+      var rs = [11, 10.4, 9.6, 8.8, 7.8];
+      for (var i = 0; i < ys.length; i++) {
+        s += '<circle cx="88" cy="' + ys[i] + '" r="' + rs[i] + '" fill="' + h.c + '"/>';
+        s += '<circle cx="152" cy="' + ys[i] + '" r="' + rs[i] + '" fill="' + h.c + '"/>';
+      }
+      return { back: '<path d="M86 68C86 40 154 40 154 68L156 120H84Z" fill="' + h.c + '"/>' + s, front: capCenter(h) };
+    } },
+    "curls": { name: "Natural curls", draw: function (h) {
+      var s = "", pts = [[86, 52, 20], [120, 34, 24], [154, 52, 20], [78, 82, 18], [162, 82, 18], [92, 30, 16], [148, 30, 16]];
+      for (var i = 0; i < pts.length; i++) s += '<circle cx="' + pts[i][0] + '" cy="' + pts[i][1] + '" r="' + pts[i][2] + '" fill="' + h.c + '"/>';
+      var f = '<circle cx="104" cy="44" r="13" fill="' + h.hi + '" opacity=".45"/><circle cx="136" cy="42" r="11" fill="' + h.hi + '" opacity=".4"/>';
+      return { back: s, front: '<path d="M120 36C99 36 87 50 88 68C94 58 104 54 120 54C136 54 146 58 152 68C153 50 141 36 120 36Z" fill="' + h.c + '"/>' + f };
+    } },
+    "pixie": { name: "Pixie cut", draw: function (h) {
+      return { back: '<path d="M88 66C88 42 152 42 152 66L153 92C153 100 147 100 145 94L142 82H98L95 94C93 100 87 100 87 92Z" fill="' + h.c + '"/>',
+        front: '<path d="M120 34C99 34 86 49 87 74C89 62 94 56 103 55C112 54 116 60 122 60C130 60 138 52 148 58C153 61 154 68 155 74C156 49 141 34 120 34Z" fill="' + h.c + '"/>' +
+          '<path d="M100 44C110 40 130 41 140 48" stroke="' + h.hi + '" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>' };
+    } },
+    "spacebuns": { name: "Space buns", draw: function (h) {
+      return { back: '<circle cx="90" cy="34" r="16" fill="' + h.c + '"/><circle cx="150" cy="34" r="16" fill="' + h.c + '"/>' +
+        '<path d="M86 70C86 42 154 42 154 70L155 118C155 126 149 128 145 122L142 98H98L95 122C91 128 85 126 85 118Z" fill="' + h.c + '"/>' +
+        '<circle cx="90" cy="34" r="8" fill="' + h.hi + '" opacity=".45"/><circle cx="150" cy="34" r="8" fill="' + h.hi + '" opacity=".45"/>', front: capFringe(h) };
+    } },
+    "halfup": { name: "Half up", draw: function (h) {
+      return { back: '<path d="M84 70C84 40 156 40 156 70L158 206C158 218 146 222 140 211L136 126H104L100 211C94 222 82 218 82 206Z" fill="' + h.c + '"/>' +
+        '<path d="M108 30C112 22 130 21 134 30C136 36 130 40 121 40C112 40 106 36 108 30Z" fill="' + h.c + '"/>', front: capCenter(h) };
+    } }
+  };
+
+  /* ---------- outfits ---------- */
+  function sleeveLong(c) {
+    return '<path d="' + ARM_L + '" stroke="' + c + '" stroke-width="17" fill="none" stroke-linecap="round"/>' +
+      '<path d="' + ARM_R + '" stroke="' + c + '" stroke-width="17" fill="none" stroke-linecap="round"/>';
+  }
+  function sleeveCap(c) {
+    return '<path d="M90 140C84 152 81 162 82 172C90 176 96 170 98 158Z" fill="' + c + '"/>' +
+      '<path d="M150 140C156 152 159 162 158 172C150 176 144 170 142 158Z" fill="' + c + '"/>';
+  }
+  function legsIn(c, d) {
+    return '<path d="M90 230H120L118 300L117 362H96L98 300Z" fill="' + c + '"/>' +
+      '<path d="M120 230H150L142 300L144 362H123L122 300Z" fill="' + c + '"/>' +
+      '<path d="M86 226H154V240H86Z" fill="' + d + '"/>';
+  }
+  var TOP_WAIST = "M120 122C145 122 157 132 157 145L151 196C150 204 152 208 152 212H88C88 208 90 204 89 196L83 145C83 132 95 122 120 122Z";
+  var DRESS_A = "M120 122C145 122 157 132 157 145L152 200C160 240 170 278 174 302H66C70 278 80 240 88 200L83 145C83 132 95 122 120 122Z";
+
+  var OUTFITS = {
+    "knit-skirt": { name: "Knit and skirt", draw: function () {
+      return '<path d="M84 222H156L167 292H73Z" fill="' + P.blush + '"/>' +
+        '<path d="M84 222H156L158 238H82Z" fill="' + P.blushD + '"/>' +
+        '<path d="M104 240L100 290M120 240V290M136 240L140 290" stroke="' + P.blushD + '" stroke-width="2" opacity=".5" stroke-linecap="round"/>' +
+        sleeveLong(P.cream) +
+        '<path d="' + TOP_WAIST + '" fill="' + P.cream + '"/>' +
+        '<path d="M96 132C104 142 136 142 144 132" stroke="' + P.creamD + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<path d="M92 166h56M92 180h56" stroke="' + P.creamD + '" stroke-width="2" opacity=".55" stroke-linecap="round"/>';
+    } },
+    "slip-dress": { name: "Slip dress", draw: function () {
+      return '<path d="M120 131C141 131 151 136 151 147L149 200C153 246 154 286 152 314H88C86 286 87 246 91 200L89 147C89 136 99 131 120 131Z" fill="' + P.rose + '"/>' +
+        '<path d="M104 132C109 143 131 143 136 132C131 129 109 129 104 132Z" fill="' + P.roseD + '" opacity=".4"/>' +
+        '<path d="M104 133C101 129 99 126 98 123M136 133C139 129 141 126 142 123" stroke="' + P.rose + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M120 206C134 206 145 218 148 238" stroke="' + P.roseD + '" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>';
+    } },
+    "blazer-set": { name: "Blazer set", draw: function () {
+      return legsIn(P.slate, P.slateD) +
+        sleeveLong(P.slate) +
+        '<path d="' + TOP_WAIST + '" fill="' + P.cream + '"/>' +
+        '<path d="M120 122C145 122 157 132 157 145L151 196C150 204 152 208 152 212H128L120 150Z" fill="' + P.slate + '"/>' +
+        '<path d="M120 122C95 122 83 132 83 145L89 196C90 204 88 208 88 212H112L120 150Z" fill="' + P.slate + '"/>' +
+        '<path d="M120 150L112 212M120 150L128 212" stroke="' + P.slateD + '" stroke-width="2" fill="none" opacity=".7"/>';
+    } },
+    "hoodie-set": { name: "Hoodie and joggers", draw: function () {
+      return legsIn(P.sage, P.sageD) +
+        '<path d="M96 356h24M124 356h20" stroke="' + P.sageD + '" stroke-width="3" stroke-linecap="round"/>' +
+        sleeveLong(P.cream) +
+        '<path d="M120 120C147 120 159 131 159 146L153 200C152 208 154 210 154 214H86C86 210 88 208 87 200L81 146C81 131 93 120 120 120Z" fill="' + P.cream + '"/>' +
+        '<path d="M100 120C104 138 136 138 140 120C136 112 104 112 100 120Z" fill="' + P.creamD + '"/>' +
+        '<path d="M114 134V152M126 134V152" stroke="' + P.creamD + '" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M96 176h48" stroke="' + P.creamD + '" stroke-width="2.5" opacity=".7" stroke-linecap="round"/>';
+    } },
+    "wrap-dress": { name: "Wrap dress", draw: function () {
+      return '<path d="' + DRESS_A + '" fill="' + P.plum + '"/>' +
+        sleeveCap(P.plum) +
+        '<path d="M120 122C95 122 83 132 83 145L89 190H132Z" fill="' + P.plumD + '" opacity=".55"/>' +
+        '<path d="M84 186H156L154 200H86Z" fill="' + P.gold + '"/>' +
+        '<path d="M118 186h6v14h-6Z" fill="' + P.goldD + '"/>';
+    } },
+    "crop-wide": { name: "Crop and wide leg", draw: function () {
+      return '<path d="M86 226H120L118 300L120 362H92L88 300Z" fill="' + P.denim + '"/>' +
+        '<path d="M120 226H154L152 300L148 362H120L122 300Z" fill="' + P.denim + '"/>' +
+        '<path d="M84 222H156V238H84Z" fill="' + P.denimD + '"/>' +
+        sleeveCap(P.peach) +
+        '<path d="M120 122C145 122 157 132 157 145L153 176H87L83 145C83 132 95 122 120 122Z" fill="' + P.peach + '"/>' +
+        '<path d="M104 128C110 138 130 138 136 128" stroke="' + P.peachD + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } },
+    "sun-dress": { name: "Sundress", draw: function () {
+      return '<path d="' + DRESS_A + '" fill="' + P.cream + '"/>' +
+        '<path d="M120 122C145 122 157 132 157 145L152 176H88L83 145C83 132 95 122 120 122Z" fill="' + P.rose + '"/>' +
+        '<circle cx="102" cy="228" r="4" fill="' + P.rose + '" opacity=".55"/><circle cx="132" cy="248" r="4" fill="' + P.rose + '" opacity=".55"/>' +
+        '<circle cx="112" cy="268" r="4" fill="' + P.rose + '" opacity=".55"/><circle cx="146" cy="278" r="4" fill="' + P.rose + '" opacity=".55"/>' +
+        '<circle cx="86" cy="272" r="4" fill="' + P.rose + '" opacity=".55"/>' +
+        '<path d="M105 122L112 108M135 122L128 108" stroke="' + P.rose + '" stroke-width="4" stroke-linecap="round"/>';
+    } },
+    "gown": { name: "Evening gown", draw: function () {
+      return '<path d="M120 122C142 122 152 130 152 143L149 200C161 262 173 332 177 374H63C67 332 79 262 91 200L88 143C88 130 98 122 120 122Z" fill="' + P.berry + '"/>' +
+        '<path d="M120 200C140 240 152 306 156 374H84C88 306 100 240 120 200Z" fill="' + P.berryD + '" opacity=".45"/>' +
+        '<path d="M104 122L112 106M136 122L128 106" stroke="' + P.berry + '" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M88 194H152L150 206H90Z" fill="' + P.gold + '" opacity=".9"/>';
+    } },
+    "sport-set": { name: "Studio set", draw: function () {
+      return '<path d="M92 228H120L119 296L118 350H98L100 296Z" fill="' + P.slate + '"/>' +
+        '<path d="M120 228H148L141 296L142 350H122L121 296Z" fill="' + P.slate + '"/>' +
+        '<path d="M88 224H152V238H88Z" fill="' + P.slateD + '"/>' +
+        sleeveCap(P.blush) +
+        '<path d="M120 124C143 124 155 133 155 146L152 182H88L85 146C85 133 97 124 120 124Z" fill="' + P.blush + '"/>' +
+        '<path d="M100 130C108 140 132 140 140 130" stroke="' + P.blushD + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } },
+    "coat-look": { name: "Long coat", draw: function () {
+      return legsIn(P.ink, P.inkD) +
+        sleeveLong(P.sand) +
+        '<path d="M120 120C148 120 160 131 160 146L154 210C152 236 156 262 158 292H82C84 262 88 236 86 210L80 146C80 131 92 120 120 120Z" fill="' + P.sand + '"/>' +
+        '<path d="M120 120C106 120 96 124 90 132L116 150L120 292H112L108 150Z" fill="' + P.sandD + '" opacity=".5"/>' +
+        '<path d="M78 196H162L160 210H80Z" fill="' + P.inkD + '"/>' +
+        '<circle cx="126" cy="168" r="3.4" fill="' + P.inkD + '"/><circle cx="126" cy="232" r="3.4" fill="' + P.inkD + '"/>';
+    } }
+  };
+
+  /* ---------- shoes ---------- */
+  function pair(shape) { return '<g transform="translate(107,364)">' + shape + '</g><g transform="translate(133,364)">' + shape + '</g>'; }
+  var SHOES = {
+    "bare": { name: "Barefoot", draw: function (sk) { return pair('<path d="M-9-6h18v6c0 6-4 9-9 9s-9-3-9-9Z" fill="' + sk.c + '"/>'); } },
+    "flats": { name: "Ballet flats", draw: function () { return pair('<path d="M-10-7h20v7c0 6-4 9-10 9s-10-3-10-9Z" fill="' + P.blush + '"/><path d="M-6-7c2 4 10 4 12 0" stroke="' + P.blushD + '" stroke-width="2" fill="none"/>'); } },
+    "sneakers": { name: "Sneakers", draw: function () { return pair('<path d="M-11-12h22v12c0 5-4 8-11 8s-11-3-11-8Z" fill="' + P.white + '"/><path d="M-12 2h24v4c0 2-2 3-4 3h-16c-2 0-4-1-4-3Z" fill="' + P.rose + '"/><path d="M-5-10l10 8M-5-4l10 8" stroke="' + P.whiteD + '" stroke-width="2" stroke-linecap="round"/>'); } },
+    "heels": { name: "Heels", draw: function () { return pair('<path d="M-8-8h16v5c0 8-3 13-8 13s-8-5-8-13Z" fill="' + P.berry + '"/><path d="M-2 8h5l-1 12h-3Z" fill="' + P.berryD + '"/>'); } },
+    "boots": { name: "Ankle boots", draw: function () { return pair('<path d="M-10-40h20v33c0 6-4 9-10 9s-10-3-10-9Z" fill="' + P.ink + '"/><path d="M-11 1h22v5c0 2-2 3-4 3h-14c-2 0-4-1-4-3Z" fill="' + P.inkD + '"/><path d="M-9-28h18" stroke="' + P.inkD + '" stroke-width="2.4"/>'); } },
+    "sandals": { name: "Strap sandals", draw: function (sk) { return pair('<path d="M-9-4h18v4c0 6-4 8-9 8s-9-2-9-8Z" fill="' + sk.c + '"/><path d="M-10 5h20v4c0 2-2 3-4 3h-12c-2 0-4-1-4-3Z" fill="' + P.gold + '"/><path d="M-9-3c3 4 15 4 18 0M-7 2c3 3 11 3 14 0" stroke="' + P.gold + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>'); } },
+    "loafers": { name: "Loafers", draw: function () { return pair('<path d="M-10-9h20v9c0 6-4 9-10 9s-10-3-10-9Z" fill="' + P.sand + '"/><path d="M-6-6h12v4h-12Z" fill="' + P.sandD + '"/><path d="M-11 3h22v4c0 2-2 3-4 3h-14c-2 0-4-1-4-3Z" fill="' + P.sandD + '"/>'); } },
+    "mary": { name: "Mary Janes", draw: function () { return pair('<path d="M-10-7h20v7c0 6-4 9-10 9s-10-3-10-9Z" fill="' + P.plum + '"/><path d="M-10-3h20" stroke="' + P.gold + '" stroke-width="2.6"/><circle cx="0" cy="-3" r="2" fill="' + P.gold + '"/>'); } }
+  };
+
+  /* ---------- bags ---------- */
+  var BAGS = {
+    "none": { name: "No bag", draw: function () { return ""; } },
+    "tote": { name: "Canvas tote", draw: function () {
+      return '<g transform="translate(169,250)"><path d="M-16 4h32l-3 34h-26Z" fill="' + P.sand + '"/><path d="M-9 4c0-9 18-9 18 0" stroke="' + P.sandD + '" stroke-width="3.4" fill="none"/><path d="M-16 4h32l-1 8h-30Z" fill="' + P.sandD + '" opacity=".6"/></g>';
+    } },
+    "cross": { name: "Crossbody", draw: function () {
+      return '<path d="M96 136C112 172 138 200 158 224" stroke="' + P.berryD + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<g transform="translate(163,236)"><rect x="-14" y="-10" width="28" height="22" rx="6" fill="' + P.berry + '"/><path d="M-14-3h28" stroke="' + P.berryD + '" stroke-width="2.6"/><circle cx="0" cy="-3" r="2.6" fill="' + P.gold + '"/></g>';
+    } },
+    "bucket": { name: "Bucket bag", draw: function () {
+      return '<g transform="translate(169,250)"><path d="M-14-2h28l-4 32h-20Z" fill="' + P.rose + '"/><path d="M-8-2c0-8 16-8 16 0" stroke="' + P.roseD + '" stroke-width="3.4" fill="none"/><path d="M-13 6h26" stroke="' + P.roseD + '" stroke-width="2.6"/></g>';
+    } },
+    "clutch": { name: "Evening clutch", draw: function () {
+      return '<g transform="translate(167,246)"><rect x="-16" y="-7" width="32" height="18" rx="5" fill="' + P.plum + '"/><path d="M-16 0h32" stroke="' + P.gold + '" stroke-width="2.2"/><circle cx="0" cy="0" r="2.4" fill="' + P.gold + '"/></g>';
+    } },
+    "backpack": { name: "Mini backpack", draw: function () {
+      return '<path d="M98 130C96 152 96 176 98 196M142 130C144 152 144 176 142 196" stroke="' + P.sage + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+        '<g transform="translate(169,246)"><rect x="-14" y="-14" width="28" height="30" rx="8" fill="' + P.sage + '"/><path d="M-14-2h28" stroke="' + P.sageD + '" stroke-width="2.6"/><rect x="-6" y="2" width="12" height="8" rx="3" fill="' + P.sageD + '"/></g>';
+    } },
+    "basket": { name: "Straw basket", draw: function () {
+      return '<g transform="translate(169,250)"><path d="M-15 2h30l-4 30h-22Z" fill="' + P.gold + '"/><path d="M-9 2c0-9 18-9 18 0" stroke="' + P.goldD + '" stroke-width="3.4" fill="none"/><path d="M-14 10h28M-13 18h26M-12 26h24" stroke="' + P.goldD + '" stroke-width="1.8" opacity=".8"/></g>';
+    } }
+  };
+
+  /* ---------- accessories ---------- */
+  var ACCS = {
+    "none": { name: "Nothing", draw: function () { return ""; } },
+    "hoops": { name: "Gold hoops", draw: function () {
+      return '<circle cx="89" cy="88" r="6" fill="none" stroke="' + P.gold + '" stroke-width="2.6"/><circle cx="151" cy="88" r="6" fill="none" stroke="' + P.gold + '" stroke-width="2.6"/>';
+    } },
+    "pearls": { name: "Pearl studs", draw: function () {
+      return '<circle cx="89" cy="84" r="3.4" fill="' + P.white + '" stroke="' + P.creamD + '" stroke-width="1"/><circle cx="151" cy="84" r="3.4" fill="' + P.white + '" stroke="' + P.creamD + '" stroke-width="1"/>';
+    } },
+    "necklace": { name: "Fine necklace", draw: function () {
+      return '<path d="M105 116C110 128 130 128 135 116" stroke="' + P.gold + '" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="120" cy="126" r="3.4" fill="' + P.gold + '"/>';
+    } },
+    "glasses": { name: "Round glasses", draw: function () {
+      return '<circle cx="107" cy="80" r="10" fill="#FFFFFF" opacity=".26"/><circle cx="133" cy="80" r="10" fill="#FFFFFF" opacity=".26"/>' +
+        '<circle cx="107" cy="80" r="10" fill="none" stroke="' + P.ink + '" stroke-width="2.4"/><circle cx="133" cy="80" r="10" fill="none" stroke="' + P.ink + '" stroke-width="2.4"/>' +
+        '<path d="M117 79h6M97 78l-8-1M143 78l8-1" stroke="' + P.ink + '" stroke-width="2.2" stroke-linecap="round"/>';
+    } },
+    "shades": { name: "Sunglasses", draw: function () {
+      return '<path d="M95 72h20v10c0 5-4 8-10 8s-10-3-10-8Z" fill="' + P.ink + '"/><path d="M125 72h20v10c0 5-4 8-10 8s-10-3-10-8Z" fill="' + P.ink + '"/>' +
+        '<path d="M115 76h10M95 73l-7-2M145 73l7-2" stroke="' + P.ink + '" stroke-width="2.4" stroke-linecap="round"/>';
+    } },
+    "bow": { name: "Silk bow", draw: function () {
+      return '<g transform="translate(146,44) rotate(14)"><path d="M0 0c-14-9-22-3-20 5 2 7 12 8 20 1Z" fill="' + P.rose + '"/><path d="M0 0c14-9 22-3 20 5-2 7-12 8-20 1Z" fill="' + P.rose + '"/><circle cx="0" cy="3" r="4.4" fill="' + P.roseD + '"/></g>';
+    } },
+    "beret": { name: "Wool beret", draw: function () {
+      return '<g transform="translate(120,40) rotate(-10)"><ellipse cx="0" cy="0" rx="36" ry="17" fill="' + P.berry + '"/><ellipse cx="0" cy="-4" rx="34" ry="14" fill="' + P.berryD + '" opacity=".35"/><circle cx="4" cy="-14" r="4" fill="' + P.berryD + '"/></g>';
+    } },
+    "headband": { name: "Satin headband", draw: function () {
+      return '<path d="M88 66C94 44 146 44 152 66" stroke="' + P.rose + '" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+        '<path d="M90 60C98 46 142 46 150 60" stroke="' + P.roseD + '" stroke-width="2.4" fill="none" opacity=".6"/>';
+    } },
+    "scarf": { name: "Silk scarf", draw: function () {
+      return '<path d="M100 112C108 126 132 126 140 112C144 122 140 132 120 132C100 132 96 122 100 112Z" fill="' + P.peach + '"/>' +
+        '<path d="M134 128C142 140 142 154 138 164C132 160 130 146 130 132Z" fill="' + P.peachD + '"/>';
+    } }
+  };
+
+  /* ---------- scenes ---------- */
+  function scatter(n, seed, fn) {
+    var s = "", r = seed;
+    for (var i = 0; i < n; i++) {
+      r = (r * 9301 + 49297) % 233280;
+      var x = 14 + (r / 233280) * 212;
+      r = (r * 9301 + 49297) % 233280;
+      var y = 16 + (r / 233280) * 320;
+      r = (r * 9301 + 49297) % 233280;
+      var k = 0.6 + (r / 233280) * 0.8;
+      s += fn(x, y, k, i);
+    }
+    return s;
+  }
+  var SCENES = {
+    "none": { name: "Plain", draw: function () { return ""; } },
+    "petals": { name: "Falling petals", draw: function () {
+      return scatter(16, 7, function (x, y, k) {
+        return '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (5 * k).toFixed(1) + '" ry="' + (7 * k).toFixed(1) + '" fill="#F4B9CE" opacity=".55" transform="rotate(' + (x % 90).toFixed(0) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+      });
+    } },
+    "sparkle": { name: "Sparkles", draw: function () {
+      return scatter(18, 21, function (x, y, k) {
+        var r = 6 * k;
+        return '<path d="M' + x.toFixed(1) + ' ' + (y - r).toFixed(1) + 'q' + (r * 0.3).toFixed(1) + ' ' + (r * 0.7).toFixed(1) + ' ' + r.toFixed(1) + ' ' + r.toFixed(1) + 'q-' + (r * 0.7).toFixed(1) + ' ' + (r * 0.3).toFixed(1) + ' -' + r.toFixed(1) + ' ' + r.toFixed(1) + 'q-' + (r * 0.3).toFixed(1) + ' -' + (r * 0.7).toFixed(1) + ' -' + r.toFixed(1) + ' -' + r.toFixed(1) + 'q' + (r * 0.7).toFixed(1) + ' -' + (r * 0.3).toFixed(1) + ' ' + r.toFixed(1) + ' -' + r.toFixed(1) + 'Z" fill="#F6C7A8" opacity=".7"/>';
+      });
+    } },
+    "hearts": { name: "Soft hearts", draw: function () {
+      return scatter(13, 33, function (x, y, k) {
+        var s = (0.5 * k).toFixed(2);
+        return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s + ')" opacity=".5"><path d="M0 12C-14 2-18-8-11-13-6-16 0-13 0-8 0-13 6-16 11-13 18-8 14 2 0 12Z" fill="#EE9EB8"/></g>';
+      });
+    } },
+    "sunbeam": { name: "Morning light", draw: function () {
+      return '<circle cx="120" cy="150" r="118" fill="#FBE0C9" opacity=".5"/><circle cx="120" cy="150" r="84" fill="#FCEBDA" opacity=".55"/>' +
+        '<path d="M120 20v60M120 220v60M20 150h60M160 150h60M50 80l42 42M188 218l-42-42M190 80l-42 42M50 220l42-42" stroke="#F3C79E" stroke-width="5" opacity=".4" stroke-linecap="round"/>';
+    } },
+    "stars": { name: "Quiet night", draw: function () {
+      return '<rect x="0" y="0" width="240" height="400" fill="#E6DAEC" opacity=".55"/>' +
+        scatter(26, 55, function (x, y, k) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (2.4 * k).toFixed(1) + '" fill="#FFFFFF" opacity=".85"/>'; }) +
+        '<circle cx="192" cy="52" r="20" fill="#FFF6E3" opacity=".85"/><circle cx="184" cy="46" r="17" fill="#E6DAEC"/>';
+    } },
+    "garden": { name: "Garden", draw: function () {
+      var s = "";
+      for (var i = 0; i < 9; i++) {
+        var x = 12 + i * 27, h = 28 + ((i * 37) % 34);
+        s += '<path d="M' + x + ' 400C' + x + ' ' + (400 - h) + ' ' + (x + 10) + ' ' + (400 - h - 10) + ' ' + (x + 6) + ' ' + (400 - h - 18) + '" stroke="#B6CDB4" stroke-width="5" fill="none" stroke-linecap="round"/>';
+        s += '<circle cx="' + (x + 6) + '" cy="' + (400 - h - 22) + '" r="7" fill="#F3B9CC" opacity=".9"/>';
+      }
+      return s + '<ellipse cx="120" cy="404" rx="150" ry="24" fill="#C9DCC4" opacity=".55"/>';
+    } },
+    "window": { name: "Bright window", draw: function () {
+      return '<rect x="34" y="34" width="172" height="230" rx="18" fill="#FFF7E9" opacity=".85"/>' +
+        '<path d="M120 34v230M34 150h172" stroke="#F0D9C4" stroke-width="7"/>' +
+        '<rect x="34" y="34" width="172" height="230" rx="18" fill="none" stroke="#EBCDB4" stroke-width="6"/>';
+    } }
+  };
+
+  /* ============================================================
+     3. Avatar renderer
+     ============================================================ */
+  var CATALOG = { hair: HAIR, outfit: OUTFITS, shoes: SHOES, bag: BAGS, acc: ACCS, scene: SCENES };
+
+  function skinOf(id) { for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i]; return SKINS[0]; }
+  function hairColOf(id) { for (var i = 0; i < HAIRCOLS.length; i++) if (HAIRCOLS[i].id === id) return HAIRCOLS[i]; return HAIRCOLS[1]; }
+  function pick(map, id, fallback) { return map[id] || map[fallback]; }
+
+  function bodyLayer(sk) {
+    return '<ellipse cx="120" cy="382" rx="54" ry="9" fill="#DFA8C0" opacity=".38"/>' +
+      '<path d="M98 232h22l-2 68-2 62h-18l2-62Z" fill="' + sk.c + '"/>' +
+      '<path d="M120 232h22l-2 68 2 62h-18l-2-62Z" fill="' + sk.c + '"/>' +
+      '<rect x="108" y="98" width="24" height="30" rx="11" fill="' + sk.sh + '"/>' +
+      '<path d="M120 122C145 122 157 132 157 145L150 200C148 212 152 224 152 238H88C88 224 92 212 90 200L83 145C83 132 95 122 120 122Z" fill="' + sk.c + '"/>';
+  }
+  function armLayer(sk) {
+    return '<path d="' + ARM_L + '" stroke="' + sk.c + '" stroke-width="14" fill="none" stroke-linecap="round"/>' +
+      '<path d="' + ARM_R + '" stroke="' + sk.c + '" stroke-width="14" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="76" cy="240" r="8.5" fill="' + sk.c + '"/><circle cx="164" cy="240" r="8.5" fill="' + sk.c + '"/>';
+  }
+  function headLayer(sk) {
+    return '<ellipse cx="89" cy="82" rx="6.5" ry="8.5" fill="' + sk.sh + '"/><ellipse cx="151" cy="82" rx="6.5" ry="8.5" fill="' + sk.sh + '"/>' +
+      '<path d="M120 41C139 41 152 54 152 74C152 93 140 111 120 111C100 111 88 93 88 74C88 54 101 41 120 41Z" fill="' + sk.c + '"/>';
+  }
+  function faceLayer() {
+    return '<ellipse cx="100" cy="91" rx="8.5" ry="5" fill="#EE93B0" opacity=".33"/>' +
+      '<ellipse cx="140" cy="91" rx="8.5" ry="5" fill="#EE93B0" opacity=".33"/>' +
+      '<path d="M100 65q7-4 14-1M126 64q7-3 14 1" stroke="#6E4F42" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>' +
+      '<ellipse cx="107" cy="81" rx="4.4" ry="5.4" fill="#402C38"/><ellipse cx="133" cy="81" rx="4.4" ry="5.4" fill="#402C38"/>' +
+      '<circle cx="108.7" cy="79" r="1.6" fill="#FFFFFF" opacity=".9"/><circle cx="134.7" cy="79" r="1.6" fill="#FFFFFF" opacity=".9"/>' +
+      '<path d="M101.5 75.5q5.5-4.5 11 0M127.5 75.5q5.5-4.5 11 0" stroke="#402C38" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M118 89q3 2 1 3.6" stroke="#D79A9E" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M114 97q6 5.4 12 0" stroke="#C4526E" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  }
+
+  /* layers: scene, hair back, body, shoes, outfit, arms, bag, head, face, hair front, accessory */
+  function avatarSVG(look, viewBox, cls) {
+    var sk = skinOf(look.skin);
+    var hc = hairColOf(look.hairColor);
+    var hair = pick(HAIR, look.hair, "wave-long").draw(hc);
+    var out = pick(OUTFITS, look.outfit, "knit-skirt");
+    var sh = pick(SHOES, look.shoes, "flats");
+    var bag = pick(BAGS, look.bag, "none");
+    var acc = pick(ACCS, look.acc, "none");
+    var scene = pick(SCENES, look.scene, "none");
+
+    return '<svg class="avatar ' + (cls || "") + '" viewBox="' + (viewBox || "0 0 240 400") + '" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your character">' +
+      '<g>' + scene.draw() + '</g>' +
+      '<g>' + hair.back + '</g>' +
+      '<g>' + bodyLayer(sk) + '</g>' +
+      '<g>' + sh.draw(sk) + '</g>' +
+      '<g>' + out.draw() + '</g>' +
+      '<g>' + armLayer(sk) + '</g>' +
+      '<g>' + bag.draw() + '</g>' +
+      '<g>' + headLayer(sk) + '</g>' +
+      '<g>' + faceLayer() + '</g>' +
+      '<g>' + hair.front + '</g>' +
+      '<g>' + acc.draw() + '</g>' +
+      '</svg>';
+  }
+
+  /* crops used for the little shop previews */
+  var CROP = {
+    hair: "58 14 124 130",
+    acc: "58 14 124 130",
+    outfit: "56 108 128 128",
+    shoes: "78 300 84 84",
+    bag: "128 200 96 96",
+    scene: "0 40 240 240"
+  };
+  function previewSVG(cat, id, look) {
+    var l = Object.assign({}, look);
+    if (cat === "scene") { l.scene = id; }
+    else { l[cat] = id; l.scene = "none"; }
+    if (cat === "hair" || cat === "acc") l.bag = "none";
+    return avatarSVG(l, CROP[cat] || "0 0 240 400", "prev");
+  }
+
+  /* ============================================================
+     4. Shop metadata: cost in XP, and the level that unlocks it
+     ============================================================ */
+  var META = {
+    hair: {
+      "wave-long": { cost: 0, lvl: 1 }, "sleek-long": { cost: 180, lvl: 1 }, "bob": { cost: 220, lvl: 2 },
+      "pony": { cost: 260, lvl: 2 }, "bun": { cost: 300, lvl: 3 }, "braids": { cost: 380, lvl: 3 },
+      "curls": { cost: 420, lvl: 4 }, "pixie": { cost: 480, lvl: 5 }, "spacebuns": { cost: 520, lvl: 6 },
+      "halfup": { cost: 600, lvl: 7 }
+    },
+    outfit: {
+      "knit-skirt": { cost: 0, lvl: 1 }, "hoodie-set": { cost: 240, lvl: 1 }, "sun-dress": { cost: 320, lvl: 2 },
+      "crop-wide": { cost: 380, lvl: 3 }, "sport-set": { cost: 440, lvl: 3 }, "slip-dress": { cost: 520, lvl: 4 },
+      "wrap-dress": { cost: 620, lvl: 5 }, "blazer-set": { cost: 760, lvl: 6 }, "coat-look": { cost: 900, lvl: 7 },
+      "gown": { cost: 1200, lvl: 9 }
+    },
+    shoes: {
+      "flats": { cost: 0, lvl: 1 }, "bare": { cost: 0, lvl: 1 }, "sneakers": { cost: 160, lvl: 1 },
+      "sandals": { cost: 220, lvl: 2 }, "mary": { cost: 280, lvl: 3 }, "loafers": { cost: 340, lvl: 4 },
+      "boots": { cost: 420, lvl: 5 }, "heels": { cost: 560, lvl: 6 }
+    },
+    bag: {
+      "none": { cost: 0, lvl: 1 }, "tote": { cost: 150, lvl: 1 }, "cross": { cost: 260, lvl: 2 },
+      "bucket": { cost: 340, lvl: 3 }, "basket": { cost: 420, lvl: 4 }, "backpack": { cost: 500, lvl: 5 },
+      "clutch": { cost: 700, lvl: 7 }
+    },
+    acc: {
+      "none": { cost: 0, lvl: 1 }, "pearls": { cost: 120, lvl: 1 }, "hoops": { cost: 200, lvl: 2 },
+      "headband": { cost: 260, lvl: 2 }, "necklace": { cost: 320, lvl: 3 }, "glasses": { cost: 380, lvl: 4 },
+      "bow": { cost: 440, lvl: 5 }, "scarf": { cost: 560, lvl: 6 }, "shades": { cost: 680, lvl: 7 },
+      "beret": { cost: 820, lvl: 8 }
+    },
+    scene: {
+      "none": { cost: 0, lvl: 1 }, "petals": { cost: 200, lvl: 2 }, "sunbeam": { cost: 300, lvl: 3 },
+      "sparkle": { cost: 400, lvl: 4 }, "hearts": { cost: 500, lvl: 5 }, "window": { cost: 650, lvl: 6 },
+      "garden": { cost: 800, lvl: 8 }, "stars": { cost: 1000, lvl: 10 }
+    }
+  };
+  var CATS = [
+    { k: "outfit", label: "Outfits" }, { k: "hair", label: "Hair" }, { k: "shoes", label: "Shoes" },
+    { k: "bag", label: "Bags" }, { k: "acc", label: "Accessories" }, { k: "scene", label: "Scenes" },
+    { k: "colour", label: "Colours" }
+  ];
+
+  var MILESTONES = [
+    { id: "page1", t: "First page", s: "Write one journal entry", test: function (v) { return v.entries >= 1; } },
+    { id: "w1", t: "Seven days", s: "Reach a seven day streak", test: function (v) { return v.best >= 7; } },
+    { id: "t20", t: "Twenty tasks", s: "Finish 20 daily tasks", test: function (v) { return v.tasks >= 20; } },
+    { id: "l5", t: "Level five", s: "Grow to level 5", test: function (v) { return v.level >= 5; } },
+    { id: "t50", t: "Fifty tasks", s: "Finish 50 daily tasks", test: function (v) { return v.tasks >= 50; } },
+    { id: "ward", t: "Full wardrobe", s: "Own 12 studio pieces", test: function (v) { return v.owned >= 12; } },
+    { id: "m1", t: "Thirty days", s: "Reach a thirty day streak", test: function (v) { return v.best >= 30; } },
+    { id: "t100", t: "Hundred tasks", s: "Finish 100 daily tasks", test: function (v) { return v.tasks >= 100; } }
+  ];
+
+  /* ============================================================
+     5. State
+     ============================================================ */
+  var KEY = "bloomkeeper.v1";
+  var S;
+
+  function defaults() {
+    var owned = [];
+    for (var c in META) for (var id in META[c]) if (META[c][id].cost === 0) owned.push(c + ":" + id);
+    return {
+      name: "", xpTotal: 0, xpBalance: 0,
+      streakBest: 0, shields: 1, countedDays: 0, tasksDone: 0,
+      days: {}, entries: {}, owned: owned,
+      look: { skin: "s1", hairColor: "c2", hair: "wave-long", outfit: "knit-skirt", shoes: "flats", bag: "none", acc: "none", scene: "none" },
+      seen: []
+    };
+  }
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    var d = defaults();
+    if (!raw) return d;
+    try {
+      var p = JSON.parse(raw);
+      for (var k in d) if (!(k in p)) p[k] = d[k];
+      p.look = Object.assign({}, d.look, p.look || {});
+      if (!Array.isArray(p.owned) || !p.owned.length) p.owned = d.owned;
+      return p;
+    } catch (e) { return d; }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable, session only */ } }
+
+  function dayRec(k) {
+    if (!S.days[k]) S.days[k] = { done: [], bonus: false, shielded: false };
+    if (!Array.isArray(S.days[k].done)) S.days[k].done = [];
+    return S.days[k];
+  }
+  function isCounted(k) { var r = S.days[k]; return !!(r && r.done.length >= 2); }
+  function isShielded(k) { var r = S.days[k]; return !!(r && r.shielded); }
+
+  /* ---------- the two tasks for a given day ---------- */
+  /* The pool is dealt out in passes. Each pass uses every task exactly once,
+     two a day, and every pass is shuffled afresh so the pairings never settle
+     into a loop. Pairs that share a category get traded apart. */
+  var PAIRS = Math.floor(TASKS.length / 2);
+  var deckCache = {};
+  function deckFor(cycle) {
+    if (deckCache[cycle]) return deckCache[cycle];
+    var d = TASKS.map(function (_, i) { return i; });
+    var r = ((cycle % 9973) + 1) * 7919 + 20260101;
+    for (var i = d.length - 1; i > 0; i--) {
+      r = (r * 1103515245 + 12345) % 2147483648;
+      var j = r % (i + 1), t = d[i]; d[i] = d[j]; d[j] = t;
+    }
+    for (var pass = 0; pass < 3; pass++) {
+      for (var p = 0; p < PAIRS; p++) {
+        if (TASKS[d[p * 2]].c !== TASKS[d[p * 2 + 1]].c) continue;
+        var q = (p + 1 + pass) % PAIRS;
+        var tmp = d[p * 2 + 1]; d[p * 2 + 1] = d[q * 2 + 1]; d[q * 2 + 1] = tmp;
+      }
+    }
+    deckCache[cycle] = d;
+    return d;
+  }
+  function tasksFor(k) {
+    var idx = dayIndex(k);
+    var cycle = Math.floor(idx / PAIRS);
+    var slot = ((idx % PAIRS) + PAIRS) % PAIRS;
+    var d = deckFor(cycle);
+    return [d[slot * 2], d[slot * 2 + 1]];
+  }
+  function promptFor(k) { var n = PROMPTS.length, i = ((dayIndex(k) % n) + n) % n; return PROMPTS[i]; }
+
+  /* ---------- streak ---------- */
+  /* Walk back from yesterday. A missed day is only covered by a grace day
+     once we reach a completed day behind it, so a grace day is never spent
+     on a gap too wide to bridge. Only the last four days are eligible. */
+  function reconcile() {
+    var d = shiftKey(todayKey(), -1);
+    var pending = [], budget = S.shields, back = 0;
+    while (back++ < 400) {
+      if (isCounted(d)) {
+        while (pending.length) { dayRec(pending.pop()).shielded = true; S.shields--; }
+        d = shiftKey(d, -1);
+        continue;
+      }
+      if (isShielded(d)) { d = shiftKey(d, -1); continue; }
+      if (budget <= 0 || back > 4) break;
+      pending.push(d); budget--;
+      d = shiftKey(d, -1);
+    }
+  }
+  function streakNow() {
+    var d = todayKey(), n = 0, guard = 0;
+    if (!isCounted(d) && !isShielded(d)) d = shiftKey(d, -1);
+    while (guard++ < 2000) {
+      if (isCounted(d)) { n++; d = shiftKey(d, -1); }
+      else if (isShielded(d)) { d = shiftKey(d, -1); }
+      else break;
+    }
+    return n;
+  }
+
+  /* ============================================================
+     6. Feedback: xp float, petal burst, toast
+     ============================================================ */
+  var fx = $("fx"), appEl = $("app");
+  var reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var PETAL_COLS = ["#F4A9C4", "#EE8FB0", "#F7C6D6", "#F5B79F", "#E8759A"];
+
+  function localPoint(el) {
+    var a = appEl.getBoundingClientRect(), b = el.getBoundingClientRect();
+    return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 };
+  }
+  function floatXp(pt, n) {
+    var s = document.createElement("div");
+    s.className = "xp-float"; s.textContent = "+" + n + " XP";
+    s.style.left = pt.x + "px"; s.style.top = pt.y + "px";
+    fx.appendChild(s);
+    setTimeout(function () { s.remove(); }, 1200);
+  }
+  function burst(pt, count) {
+    if (reduced.matches) return;
+    for (var i = 0; i < (count || 16); i++) {
+      var p = document.createElement("div");
+      var ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 78;
+      p.className = "petal";
+      p.style.left = pt.x + "px"; p.style.top = pt.y + "px";
+      p.style.background = PETAL_COLS[i % PETAL_COLS.length];
+      p.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+      p.style.setProperty("--dy", (Math.sin(ang) * dist - 18).toFixed(1) + "px");
+      p.style.setProperty("--rot", (Math.random() * 540 - 270).toFixed(0) + "deg");
+      p.style.animationDelay = (Math.random() * 90).toFixed(0) + "ms";
+      fx.appendChild(p);
+      (function (el) { setTimeout(function () { el.remove(); }, 1150); })(p);
+    }
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var old = document.querySelector(".toast"); if (old) old.remove();
+    clearTimeout(toastTimer);
+    var t = document.createElement("div");
+    t.className = "toast"; t.setAttribute("role", "status");
+    t.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>' + esc(msg) + "</span>";
+    appEl.appendChild(t);
+    toastTimer = setTimeout(function () {
+      t.classList.add("is-out");
+      setTimeout(function () { t.remove(); }, 340);
+    }, 2400);
+  }
+
+  /* ============================================================
+     7. XP and levels
+     ============================================================ */
+  function addXp(n) {
+    var before = levelFromXp(S.xpTotal).level;
+    S.xpTotal += n; S.xpBalance += n;
+    var after = levelFromXp(S.xpTotal).level;
+    save();
+    bump($("wallet")); bump($("lvlBadge"));
+    if (after > before) setTimeout(function () { levelUp(after); }, 700);
+    return after > before;
+  }
+  function bump(el) {
+    if (!el) return;
+    el.classList.add("is-bump");
+    setTimeout(function () { el.classList.remove("is-bump"); }, 420);
+  }
+
+  function unlockedAt(lvl) {
+    var out = [];
+    for (var c in META) for (var id in META[c]) if (META[c][id].lvl === lvl) out.push({ c: c, id: id });
+    return out;
+  }
+  function levelUp(lvl) {
+    var items = unlockedAt(lvl).slice(0, 3);
+    var strip = "";
+    for (var i = 0; i < items.length; i++) {
+      strip += '<div class="u">' + previewSVG(items[i].c, items[i].id, S.look) +
+        "<em>" + esc(CATALOG[items[i].c][items[i].id].name) + "</em></div>";
+    }
+    var box = document.createElement("div");
+    box.className = "modal";
+    box.innerHTML =
+      '<div class="modal__box" role="dialog" aria-modal="true" aria-label="Level up">' +
+        '<div class="modal__eyebrow">Level up</div>' +
+        '<div class="modal__ring"><div class="halo"></div><div class="core"><b>' + lvl + "</b><i>Level</i></div></div>" +
+        "<h3>" + esc(levelName(lvl)) + "</h3>" +
+        "<p>" + (items.length ? "You grew into level " + lvl + ". New pieces just opened in the Studio." : "You grew into level " + lvl + ". Keep going at your own pace.") + "</p>" +
+        (strip ? '<div class="unlock-strip">' + strip + "</div>" : "") +
+        '<button class="btn btn--primary btn--block" id="lvlOk">Lovely</button>' +
+      "</div>";
+    appEl.appendChild(box);
+    var pt = { x: appEl.clientWidth / 2, y: appEl.clientHeight / 2 - 40 };
+    setTimeout(function () { burst(pt, 34); }, 220);
+    function close() { box.remove(); renderAll(); }
+    box.querySelector("#lvlOk").addEventListener("click", close);
+    box.addEventListener("click", function (e) { if (e.target === box) close(); });
+    box.querySelector("#lvlOk").focus();
+  }
+
+  /* ============================================================
+     8. Rendering
+     ============================================================ */
+  var ICON = {
+    check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    checkSm: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    spark: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.4l1.75 4.85L18.6 10l-4.85 1.75L12 16.6l-1.75-4.85L5.4 10l4.85-1.75z"/></svg>',
+    lock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
+    shield: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l7.4 3v6.1c0 4.6-3.1 8.4-7.4 9.7-4.3-1.3-7.4-5.1-7.4-9.7V5.6z"/></svg>',
+    book: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.6A2.6 2.6 0 0 1 6.6 3H20v14.4H6.6A2.6 2.6 0 0 0 4 20z"/><path d="M8 7.5h8M8 11h5.5"/></svg>',
+    flame: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.2c.3 2.6-1 3.9-2.3 5.2-1.4 1.4-2.8 2.8-2.8 5.5A5.7 5.7 0 0 0 13.2 19c-.9-.6-1.4-1.6-1.4-2.7 0-1.6 1-2.5 1.9-3.4.8-.8 1.5-1.6 1.5-2.9 1.5 1.4 2.4 3.3 2.4 5.3A6.7 6.7 0 0 1 11 21.8 6.9 6.9 0 0 1 4.6 15c0-4 2.4-6 4.4-7.9 1.7-1.6 3.2-3 3.6-4.9z"/></svg>',
+    hanger: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4a2.1 2.1 0 1 1 2.1 2.1c-1.16 0-2.1.94-2.1 2.1v1"/><path d="M12 11.6L4.3 16.9a1.1 1.1 0 0 0 .62 2.01h14.16a1.1 1.1 0 0 0 .62-2.01z"/></svg>',
+    star: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L12 16.8 6.4 20l1.4-6.2L3 9.5l6.4-.6z"/></svg>',
+    leaf: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C10 4 4.5 8.5 4.5 15A4.5 4.5 0 0 0 9 19.5C15.5 19.5 20 14 20 4z"/><path d="M15 9L6.5 17.5"/></svg>'
+  };
+  var MS_ICON = { page1: "book", w1: "flame", t20: "check", l5: "star", t50: "check", ward: "hanger", m1: "flame", t100: "leaf" };
+
+  var CURRENT = "today";
+  var moodDraft = 2;
+
+  /* Element.scrollTo is missing in a few engines, so degrade to a jump */
+  function softScroll(el, opts) {
+    if (!el) return;
+    if (typeof el.scrollTo === "function") {
+      try { el.scrollTo(opts); return; } catch (e) { /* fall through */ }
+    }
+    if ("top" in opts) el.scrollTop = opts.top;
+    if ("left" in opts) el.scrollLeft = opts.left;
+  }
+
+  function greetWord() {
+    var h = new Date().getHours();
+    if (h < 5) return "Still up";
+    if (h < 12) return "Good morning";
+    if (h < 18) return "Good afternoon";
+    return "Good evening";
+  }
+
+  function renderTop() {
+    $("walletVal").textContent = fmt(S.xpBalance);
+    var L = levelFromXp(S.xpTotal);
+    $("lvlBadge").textContent = L.level;
+    $("lvlTitle").textContent = "Level " + L.level;
+    $("lvlName").textContent = levelName(L.level);
+    $("lvlBar").style.width = Math.round((L.into / L.need) * 100) + "%";
+    $("lvlNow").textContent = fmt(L.into) + " / " + fmt(L.need) + " XP";
+    $("lvlNext").textContent = fmt(L.need - L.into) + " to level " + (L.level + 1);
+    /* the hero is a portrait crop: head to waist, so bags and shoes stay out of frame */
+    $("heroStage").innerHTML = avatarSVG(S.look, "40 16 160 214");
+  }
+
+  function renderToday() {
+    var k = todayKey(), rec = dayRec(k), ids = tasksFor(k);
+    var name = S.name ? ", " + S.name : "";
+    $("greeting").textContent = greetWord() + name;
+    $("dateline").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+    var doneN = rec.done.length;
+    $("todayCount").textContent = doneN + " of 2 done";
+    var C = 2 * Math.PI * 13;
+    var ring = $("todayRing");
+    ring.setAttribute("stroke-dasharray", ((doneN / 2) * C).toFixed(1) + " " + C.toFixed(1));
+    /* a round cap would still paint a dot at zero progress */
+    ring.setAttribute("stroke-opacity", doneN ? "1" : "0");
+    $("focusHint").textContent = doneN === 2 ? "Both done" : doneN === 1 ? "One to go" : "Two small things";
+
+    var html = "";
+    for (var i = 0; i < ids.length; i++) {
+      var t = TASKS[ids[i]], done = rec.done.indexOf(i) !== -1;
+      html += '<button class="task' + (done ? " is-done" : "") + '" data-slot="' + i + '"' + (done ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" +
+        "<span>" +
+          '<span class="task__cat">' + esc(t.c) + "</span>" +
+          '<span class="task__title">' + esc(t.t) + "</span>" +
+          '<span class="task__note">' + esc(t.n) + "</span>" +
+          '<span class="task__xp">' + ICON.spark + (done ? "Earned " + t.x + " XP" : t.x + " XP") + "</span>" +
+        "</span>" +
+        '<span class="task__check">' + ICON.check + "</span>" +
+      "</button>";
+    }
+    $("taskList").innerHTML = html;
+
+    $("allDoneSlot").innerHTML = doneN === 2
+      ? '<div class="all-done">' + '<span style="color:var(--rose-600);flex:0 0 auto;">' + ICON.flame + "</span>" +
+        "<p>Both tasks done, streak safe.<i>Tomorrow brings two new ones. Nothing more is asked of you today.</i></p></div>"
+      : "";
+
+    /* streak block */
+    var cur = streakNow();
+    if (cur > S.streakBest) { S.streakBest = cur; save(); }
+    $("streakN").textContent = cur;
+    $("streakUnit").textContent = cur === 1 ? "day" : "days";
+    $("streakBest").textContent = S.streakBest;
+    $("shieldN").textContent = S.shields;
+    $("shieldWord").textContent = S.shields === 1 ? "grace day" : "grace days";
+    $("flameWrap").classList.toggle("is-lit", cur > 0);
+
+    var wk = "", labels = ["M", "T", "W", "T", "F", "S", "S"];
+    var mondayOffset = (new Date().getDay() + 6) % 7;
+    for (var d = 0; d < 7; d++) {
+      var key = shiftKey(k, d - mondayOffset);
+      var cls = "week__dot";
+      if (isCounted(key)) cls += " is-hit";
+      else if (isShielded(key)) cls += " is-shield";
+      if (d === mondayOffset) cls += " is-today";
+      var mark = isCounted(key) ? ICON.checkSm : (isShielded(key) ? ICON.shield : "");
+      wk += '<div class="week__d"><span>' + labels[d] + '</span><div class="' + cls + '">' + mark + "</div></div>";
+    }
+    $("week").innerHTML = wk;
+
+    var msg;
+    if (cur === 0 && doneN === 0) msg = "No streak yet. Finish both tasks today and it starts tonight.";
+    else if (doneN === 2) msg = cur === 1 ? "Day one. The hardest one is behind you." : "Day " + cur + ". You have kept this going " + cur + " days running.";
+    else if (doneN === 1) msg = "One more task keeps the streak alive today.";
+    else msg = "Your streak is at " + cur + ". Two tasks and it holds.";
+    if (S.shields === 1) msg += " You have a grace day in reserve if today gets away from you.";
+    else if (S.shields > 1) msg += " You have " + S.shields + " grace days in reserve if life gets in the way.";
+    $("streakMsg").textContent = msg;
+
+    var hasEntry = !!S.entries[k];
+    $("nudgeTitle").innerHTML = hasEntry ? "Today&rsquo;s entry is written" : "Write today&rsquo;s entry";
+    $("nudgeSub").textContent = hasEntry ? "Tap to read it back or add more" : "A few honest lines, plus 20 XP";
+  }
+
+  function renderJournal() {
+    var k = todayKey(), e = S.entries[k];
+    $("promptText").textContent = promptFor(k);
+    var mr = "";
+    for (var i = 0; i < MOODS.length; i++) {
+      var sel = e ? e.mood : moodDraft;
+      var on = sel === MOODS[i].id;
+      mr += '<button class="mood' + (on ? " is-on" : "") + '" data-mood="' + MOODS[i].id + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><circle cx="9" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="' + MOODS[i].d + '"/></svg>' +
+        "<span>" + MOODS[i].label + "</span></button>";
+    }
+    $("moodRow").innerHTML = mr;
+    if (document.activeElement !== $("entryBox")) $("entryBox").value = e ? e.text : "";
+    $("entryMeta").textContent = e ? "Saved " + new Date(e.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "Not saved yet";
+    $("saveEntry").textContent = e ? "Update entry" : "Save entry";
+    $("journalSub").textContent = e ? "You have written today. Add more whenever you like." : "One page a day is plenty.";
+
+    var keys = Object.keys(S.entries).sort().reverse().filter(function (x) { return x !== k; });
+    $("logCount").textContent = keys.length ? keys.length + (keys.length === 1 ? " page" : " pages") : "";
+    if (!keys.length) {
+      $("log").innerHTML = '<div class="empty">' + '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.6A2.6 2.6 0 0 1 6.6 3H20v14.4H6.6A2.6 2.6 0 0 0 4 20z"/><path d="M8 7.5h8M8 11h5.5"/></svg>' +
+        "<b>Nothing here yet</b><p>Your earlier pages will collect here once you have written on more than one day.</p></div>";
+      return;
+    }
+    var out = "";
+    for (var j = 0; j < keys.length; j++) {
+      var kk = keys[j], en = S.entries[kk];
+      var mood = MOODS[clamp(en.mood == null ? 2 : en.mood, 0, 4)];
+      out += '<article class="log__item"><div class="log__head">' +
+        '<span class="log__date">' + esc(dateOf(kk).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })) + "</span>" +
+        '<span class="log__mood">' + esc(mood.label) + "</span></div>" +
+        '<p class="log__text">' + esc(en.text) + "</p></article>";
+    }
+    $("log").innerHTML = out;
+  }
+
+  var shopCat = "outfit";
+  function renderStudio() {
+    var L = levelFromXp(S.xpTotal);
+    $("studioStage").querySelector(".avatar") && $("studioStage").querySelector(".avatar").remove();
+    $("studioStage").insertAdjacentHTML("afterbegin", avatarSVG(S.look, "0 0 240 400"));
+    $("studioName").textContent = S.name || "Your character";
+    $("studioLvl").textContent = "Level " + L.level;
+
+    var ct = "";
+    for (var i = 0; i < CATS.length; i++) {
+      ct += '<button class="cat' + (CATS[i].k === shopCat ? " is-on" : "") + '" data-cat="' + CATS[i].k + '">' + CATS[i].label + "</button>";
+    }
+    $("cats").innerHTML = ct;
+
+    if (shopCat === "colour") { renderColours(); return; }
+
+    var map = META[shopCat], html = '<div class="grid">';
+    for (var id in map) {
+      var m = map[id], owned = S.owned.indexOf(shopCat + ":" + id) !== -1;
+      var equipped = S.look[shopCat] === id;
+      var locked = !owned && L.level < m.lvl;
+      var cls = "item" + (equipped ? " is-equipped" : "") + (locked ? " is-locked" : "");
+      var tag = equipped ? '<span class="item__tag">' + ICON.checkSm + "</span>"
+        : locked ? '<span class="item__tag is-lock">' + ICON.lock + "</span>" : "";
+      var foot = equipped ? '<span class="item__cost is-owned">Wearing</span>'
+        : owned ? '<span class="item__cost is-owned">Owned</span>'
+        : locked ? '<span class="item__cost is-locked">Level ' + m.lvl + "</span>"
+        : '<span class="item__cost">' + ICON.spark + fmt(m.cost) + "</span>";
+      html += '<button class="' + cls + '" data-cat="' + shopCat + '" data-id="' + id + '">' + tag +
+        '<span class="item__prev">' + previewSVG(shopCat, id, S.look) + "</span>" +
+        '<span class="item__foot"><span class="item__name">' + esc(CATALOG[shopCat][id].name) + "</span>" + foot + "</span></button>";
+    }
+    html += "</div>";
+    $("shopBody").innerHTML = html;
+  }
+  function renderColours() {
+    var h = '<div class="sw-label">Skin tone</div><div class="swatches">';
+    for (var i = 0; i < SKINS.length; i++) {
+      h += '<button class="sw' + (S.look.skin === SKINS[i].id ? " is-on" : "") + '" data-skin="' + SKINS[i].id + '" style="background:' + SKINS[i].c + '" aria-label="Skin tone ' + (i + 1) + '"></button>';
+    }
+    h += '</div><div class="sw-label">Hair colour</div><div class="swatches">';
+    for (var j = 0; j < HAIRCOLS.length; j++) {
+      h += '<button class="sw' + (S.look.hairColor === HAIRCOLS[j].id ? " is-on" : "") + '" data-hairc="' + HAIRCOLS[j].id + '" style="background:' + HAIRCOLS[j].c + '" aria-label="Hair colour ' + (j + 1) + '"></button>';
+    }
+    h += "</div>";
+    $("shopBody").innerHTML = h;
+  }
+
+  function renderProfile() {
+    var L = levelFromXp(S.xpTotal);
+    var cur = streakNow();
+    var entries = Object.keys(S.entries).length;
+    $("nameInput").value = S.name;
+    $("profileSub").textContent = S.name ? "Everything " + S.name + " has built so far." : "Everything you have built so far.";
+    $("stats").innerHTML =
+      '<div class="stat stat--accent"><b>' + L.level + "</b><span>Level</span></div>" +
+      '<div class="stat stat--accent"><b>' + cur + "</b><span>Day streak</span></div>" +
+      "<div class=\"stat\"><b>" + fmt(S.xpTotal) + "</b><span>XP earned</span></div>" +
+      "<div class=\"stat\"><b>" + fmt(S.xpBalance) + "</b><span>XP to spend</span></div>" +
+      "<div class=\"stat\"><b>" + S.tasksDone + "</b><span>Tasks done</span></div>" +
+      "<div class=\"stat\"><b>" + entries + "</b><span>Journal pages</span></div>" +
+      "<div class=\"stat\"><b>" + S.streakBest + "</b><span>Best streak</span></div>" +
+      "<div class=\"stat\"><b>" + S.owned.length + "</b><span>Pieces owned</span></div>";
+
+    var road = "", from = Math.max(1, L.level - 1);
+    for (var l = from; l < from + 5; l++) {
+      var items = unlockedAt(l);
+      var names = items.slice(0, 2).map(function (o) { return CATALOG[o.c][o.id].name; }).join(", ");
+      var extra = items.length > 2 ? " and " + (items.length - 2) + " more" : "";
+      var state = l < L.level ? " is-done" : l === L.level ? " is-next" : "";
+      road += '<div class="road__row' + state + '"><div class="road__mark">' + l + "</div>" +
+        '<div class="road__txt"><b>' + esc(levelName(l)) + "</b><span>" +
+        (items.length ? "Opens " + esc(names) + extra : "No new pieces, just steadier ground") + "</span></div></div>";
+    }
+    $("road").innerHTML = road;
+
+    var v = { entries: entries, best: S.streakBest, tasks: S.tasksDone, level: L.level, owned: S.owned.length };
+    var b = "", earned = 0;
+    for (var m = 0; m < MILESTONES.length; m++) {
+      var ms = MILESTONES[m], got = ms.test(v);
+      if (got) earned++;
+      b += '<div class="badge' + (got ? " is-earned" : "") + '"><span class="badge__ico">' + ICON[MS_ICON[ms.id]] + "</span>" +
+        "<span><b>" + esc(ms.t) + "</b><span>" + esc(ms.s) + "</span></span></div>";
+    }
+    $("badges").innerHTML = b;
+    $("badgeCount").textContent = earned + " of " + MILESTONES.length;
+  }
+
+  function renderAll() {
+    renderTop();
+    if (CURRENT === "today") renderToday();
+    else if (CURRENT === "journal") renderJournal();
+    else if (CURRENT === "studio") renderStudio();
+    else renderProfile();
+    var k = todayKey();
+    var pending = dayRec(k).done.length < 2 || !S.entries[k];
+    var dot = document.querySelector(".tab__dot");
+    if (dot) dot.remove();
+    if (pending && CURRENT !== "today") {
+      var tb = document.querySelector('.tab[data-tab="today"]');
+      if (tb) tb.insertAdjacentHTML("beforeend", '<span class="tab__dot"></span>');
+    }
+  }
+
+  /* ============================================================
+     9. Actions
+     ============================================================ */
+  function completeTask(slot, cardEl) {
+    var k = todayKey(), rec = dayRec(k), ids = tasksFor(k);
+    if (rec.done.indexOf(slot) !== -1) return;
+    rec.done.push(slot);
+    S.tasksDone++;
+    var gain = TASKS[ids[slot]].x;
+
+    cardEl.classList.add("is-done", "is-pop");
+    cardEl.setAttribute("aria-pressed", "true");
+    setTimeout(function () { cardEl.classList.remove("is-pop"); }, 600);
+    var pt = localPoint(cardEl.querySelector(".task__check"));
+    burst(pt, 16); floatXp(pt, gain);
+
+    var bothNow = rec.done.length === 2;
+    if (bothNow && !rec.bonus) {
+      rec.bonus = true;
+      gain += 25;
+      S.countedDays++;
+      if (S.countedDays % 7 === 0 && S.shields < 2) S.shields++;
+      setTimeout(function () { toast("Both done. Streak held, plus 25 bonus XP."); }, 420);
+    }
+    addXp(gain);
+    save();
+    setTimeout(renderAll, bothNow ? 460 : 340);
+  }
+
+  function saveEntry() {
+    var k = todayKey(), txt = $("entryBox").value.trim();
+    if (!txt) { toast("Write a line or two first."); $("entryBox").focus(); return; }
+    var existed = !!S.entries[k];
+    var mood = S.entries[k] ? S.entries[k].mood : moodDraft;
+    S.entries[k] = { mood: mood, text: txt, at: Date.now() };
+    save();
+    if (!existed) {
+      var pt = localPoint($("saveEntry"));
+      burst(pt, 14); floatXp(pt, 20);
+      addXp(20);
+      toast("Page saved, plus 20 XP.");
+    } else {
+      toast("Page updated.");
+    }
+    renderAll();
+  }
+
+  function buyOrEquip(cat, id) {
+    var key = cat + ":" + id, m = META[cat][id];
+    var L = levelFromXp(S.xpTotal);
+    if (S.owned.indexOf(key) !== -1) {
+      if (S.look[cat] === id) return;
+      S.look[cat] = id; save(); renderAll();
+      toast("Now wearing " + CATALOG[cat][id].name + ".");
+      return;
+    }
+    if (L.level < m.lvl) { toast(CATALOG[cat][id].name + " opens at level " + m.lvl + "."); return; }
+    if (S.xpBalance < m.cost) { toast("You need " + fmt(m.cost - S.xpBalance) + " more XP for this."); return; }
+    S.xpBalance -= m.cost;
+    S.owned.push(key);
+    S.look[cat] = id;
+    save();
+    var stage = $("studioStage");
+    burst({ x: stage.offsetLeft + stage.clientWidth / 2, y: stage.getBoundingClientRect().top - appEl.getBoundingClientRect().top + stage.clientHeight / 2 }, 22);
+    bump($("wallet"));
+    renderAll();
+    toast(CATALOG[cat][id].name + " unlocked and on.");
+  }
+
+  function switchTab(name) {
+    if (CURRENT === name) { softScroll($("scroll"), { top: 0, behavior: reduced.matches ? "auto" : "smooth" }); return; }
+    CURRENT = name;
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove("is-active");
+    $("screen-" + name).classList.add("is-active");
+    var tabs = document.querySelectorAll(".tab");
+    for (var j = 0; j < tabs.length; j++) {
+      var on = tabs[j].getAttribute("data-tab") === name;
+      tabs[j].classList.toggle("is-active", on);
+      if (on) tabs[j].setAttribute("aria-current", "page"); else tabs[j].removeAttribute("aria-current");
+    }
+    $("scroll").scrollTop = 0;
+    renderAll();
+  }
+
+  /* ============================================================
+     10. Wiring
+     ============================================================ */
+  S = load();
+  reconcile();
+  save();
+
+  $("tabbar").addEventListener("click", function (e) {
+    var t = e.target.closest(".tab"); if (t) switchTab(t.getAttribute("data-tab"));
+  });
+  $("taskList").addEventListener("click", function (e) {
+    var c = e.target.closest(".task"); if (!c || c.classList.contains("is-done")) return;
+    completeTask(+c.getAttribute("data-slot"), c);
+  });
+  $("journalNudge").addEventListener("click", function () { switchTab("journal"); });
+  $("saveEntry").addEventListener("click", saveEntry);
+  $("moodRow").addEventListener("click", function (e) {
+    var m = e.target.closest(".mood"); if (!m) return;
+    var k = todayKey(), mood = +m.getAttribute("data-mood");
+    if (S.entries[k]) { S.entries[k].mood = mood; save(); }
+    else { moodDraft = mood; }
+    var btns = $("moodRow").querySelectorAll(".mood");
+    for (var i = 0; i < btns.length; i++) {
+      var on = +btns[i].getAttribute("data-mood") === mood;
+      btns[i].classList.toggle("is-on", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  });
+  $("cats").addEventListener("click", function (e) {
+    var c = e.target.closest(".cat"); if (!c) return;
+    shopCat = c.getAttribute("data-cat"); renderStudio();
+    softScroll($("cats"), { left: c.offsetLeft - 60, behavior: reduced.matches ? "auto" : "smooth" });
+  });
+  $("shopBody").addEventListener("click", function (e) {
+    var it = e.target.closest(".item");
+    if (it) { buyOrEquip(it.getAttribute("data-cat"), it.getAttribute("data-id")); return; }
+    var sw = e.target.closest(".sw"); if (!sw) return;
+    if (sw.hasAttribute("data-skin")) S.look.skin = sw.getAttribute("data-skin");
+    else S.look.hairColor = sw.getAttribute("data-hairc");
+    save(); renderAll();
+  });
+  $("saveName").addEventListener("click", function () {
+    S.name = $("nameInput").value.trim().slice(0, 18);
+    save(); renderAll(); toast(S.name ? "Saved. Hello, " + S.name + "." : "Name cleared.");
+  });
+  $("nameInput").addEventListener("keydown", function (e) { if (e.key === "Enter") $("saveName").click(); });
+
+  var resetArmed = false, resetTimer = null;
+  $("resetBtn").addEventListener("click", function () {
+    var b = $("resetBtn");
+    if (!resetArmed) {
+      resetArmed = true;
+      b.textContent = "Tap again to erase everything";
+      b.style.borderColor = "var(--rose-500)";
+      b.style.color = "var(--rose-700)";
+      resetTimer = setTimeout(function () {
+        resetArmed = false; b.textContent = "Reset all progress";
+        b.style.borderColor = ""; b.style.color = "";
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetArmed = false;
+    try { localStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ }
+    S = defaults(); save();
+    b.textContent = "Reset all progress"; b.style.borderColor = ""; b.style.color = "";
+    shopCat = "outfit"; switchTab("today"); renderAll();
+    toast("Everything is back to day one.");
+  });
+
+  /* a session left open overnight should roll over to the new day */
+  var openDay = todayKey();
+  setInterval(function () {
+    var t = todayKey();
+    if (t !== openDay) { openDay = t; reconcile(); save(); renderAll(); }
+  }, 60000);
+
+  renderAll();
+})();
+</script>
