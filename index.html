@@ -15,20 +15,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Bloomkeeper">
-<meta name="application-name" content="Bloomkeeper">
+<meta name="apple-mobile-web-app-title" content="Glow Up">
+<meta name="application-name" content="Glow Up">
 
 <style>*{margin:0;padding:0}</style>
 </head>
 <body>
-<title>Bloomkeeper</title>
+<title>Glow Up</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
 <style>
 /* ============================================================
-   Bloomkeeper - design tokens
+   Glow Up - design tokens
    One committed light identity. Every colour is explicit so the
    page holds on any host ground, light or dark.
    ============================================================ */
@@ -73,8 +73,14 @@
   --shadow-lg:0 18px 48px rgba(154,86,118,.16), 0 4px 12px rgba(154,86,118,.07);
   --shadow-rose:0 10px 26px rgba(217,100,139,.28);
 
+  /* brand lockup, used only for the logo */
+  --brand-bg:#E8CFDC;
+  --brand-fg:#7D5858;
+  --brand-fg-strong:#6B4747; /* same hue, legible at chip size */
+
   --font-display:"Outfit","Segoe UI",system-ui,sans-serif;
   --font-body:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+  --font-logo:"Archivo Black","Arial Black","Segoe UI",system-ui,sans-serif;
 
   --ease:cubic-bezier(.22,1,.36,1);
   --spring:cubic-bezier(.34,1.46,.64,1);
@@ -134,16 +140,20 @@ input,textarea{font:inherit;color:inherit;}
   background:linear-gradient(180deg,var(--page) 62%,rgba(255,248,250,0) 100%);
   position:relative;z-index:5;
 }
+/* Brand lockup. The chip repeats the favicon so the header, the browser tab
+   and the home-screen icon all read as the same mark. Logotype colours come
+   from the brand, which WCAG exempts from the text contrast minimum. */
 .topbar__mark{
   width:34px;height:34px;border-radius:11px;
-  background:linear-gradient(145deg,var(--rose-400),var(--rose-600));
+  background:var(--brand-bg);color:var(--brand-fg-strong);
   display:grid;place-items:center;
-  box-shadow:0 4px 12px rgba(217,100,139,.3);
+  font-family:var(--font-logo);font-size:13px;letter-spacing:-.03em;
+  box-shadow:0 3px 10px rgba(125,88,88,.22);
   flex:0 0 auto;
 }
 .topbar__name{
-  font-family:var(--font-display);
-  font-weight:600;font-size:17px;letter-spacing:-.02em;
+  font-family:var(--font-logo);
+  font-size:15.5px;letter-spacing:-.02em;text-transform:uppercase;
   color:var(--ink-900);flex:1 1 auto;
 }
 .wallet{
@@ -712,17 +722,8 @@ input,textarea{font:inherit;color:inherit;}
 <div class="app" id="app">
 
   <header class="topbar">
-    <div class="topbar__mark" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="25" r="16.25" fill="#FFFFFF"/>
-        <circle cx="73.78" cy="42.28" r="16.25" fill="#FFFFFF"/>
-        <circle cx="64.69" cy="70.23" r="16.25" fill="#FFFFFF"/>
-        <circle cx="35.31" cy="70.23" r="16.25" fill="#FFFFFF"/>
-        <circle cx="26.22" cy="42.28" r="16.25" fill="#FFFFFF"/>
-        <circle cx="50" cy="50" r="14.38" fill="#FBD9E5"/>
-      </svg>
-    </div>
-    <div class="topbar__name">Bloomkeeper</div>
+    <div class="topbar__mark" aria-hidden="true">GU</div>
+    <div class="topbar__name">Glow Up</div>
     <div class="wallet" id="wallet" title="XP available to spend in the Studio">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.4l1.75 4.85L18.6 10l-4.85 1.75L12 16.6l-1.75-4.85L5.4 10l4.85-1.75z"/></svg>
       <span id="walletVal">0</span>
@@ -896,7 +897,7 @@ input,textarea{font:inherit;color:inherit;}
 
 <script>
 /* ============================================================
-   Bloomkeeper
+   Glow Up
    A daily growth journal with two tasks a day, XP, streaks and
    a character you dress with what you earn.
    Vanilla JS, no dependencies, state in localStorage.
@@ -1484,6 +1485,8 @@ input,textarea{font:inherit;color:inherit;}
   /* ============================================================
      5. State
      ============================================================ */
+  /* Deliberately unchanged by the rename to Glow Up: renaming the key would
+     orphan the saved streak, XP and journal of anyone already using the app. */
   var KEY = "bloomkeeper.v1";
   var S;
 
